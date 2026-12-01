@@ -6,511 +6,434 @@
 <!--FRAGMENT-START-->
 <title>Hoblina</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: dílenský sešit – horní lišta se záložkami, pod ní jeden pracovní sloupec do 1100 px */
+/* Layout: nativní seznamová aplikace – horní lišta s názvem obrazovky, jeden sloupec do 760 px, dole tři záložky (na počítači nahoře) */
 :root{
-  --bg:#EDF0EC; --surface:#FFFFFF; --surface-2:#F6F8F5; --ink:#1C2421; --muted:#5C6964; --line:#D3DAD5;
-  --accent:#1E6A56; --accent-ink:#FFFFFF; --accent-soft:#DCEBE5;
-  --wood:#E2B36E; --wood-line:#8A5A1C; --waste:#E7EBE7;
-  --ok:#2E7D4F; --warn:#B0561C; --bad:#B3261E; --info:#2F5E9E;
-  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
-  --r:8px;
+  --bg:#F3F3F1; --surface:#FFFFFF; --ink:#1B1B1A; --muted:#6A6A64; --line:#E3E2DD; --line-2:#CDCCC6;
+  --accent:#B4470C; --accent-ink:#FFFFFF;
+  --wood:#EBD7B7; --wood-line:#9B7446; --waste:#F2F1ED;
+  --late:#B42318; --soon:#8F5F00;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111614; --surface:#1A211E; --surface-2:#151B18; --ink:#E5ECE8; --muted:#94A39D; --line:#2D3833;
-  --accent:#55B898; --accent-ink:#0C1411; --accent-soft:#1E3A31;
-  --wood:#B98741; --wood-line:#F0C27A; --waste:#222B27;
-  --ok:#5CC48A; --warn:#E3904F; --bad:#F08078; --info:#7FA9E6; color-scheme:dark}}
+  --bg:#141413; --surface:#1E1E1C; --ink:#EDEDEA; --muted:#A3A39C; --line:#2E2E2B; --line-2:#3D3D39;
+  --accent:#F08A4B; --accent-ink:#1A0E06;
+  --wood:#5E4A30; --wood-line:#D9B98C; --waste:#191918;
+  --late:#F97066; --soon:#E7B549; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111614; --surface:#1A211E; --surface-2:#151B18; --ink:#E5ECE8; --muted:#94A39D; --line:#2D3833;
-  --accent:#55B898; --accent-ink:#0C1411; --accent-soft:#1E3A31;
-  --wood:#B98741; --wood-line:#F0C27A; --waste:#222B27;
-  --ok:#5CC48A; --warn:#E3904F; --bad:#F08078; --info:#7FA9E6; color-scheme:dark}
+  --bg:#141413; --surface:#1E1E1C; --ink:#EDEDEA; --muted:#A3A39C; --line:#2E2E2B; --line-2:#3D3D39;
+  --accent:#F08A4B; --accent-ink:#1A0E06;
+  --wood:#5E4A30; --wood-line:#D9B98C; --waste:#191918;
+  --late:#F97066; --soon:#E7B549; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
-h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
-h1{font-size:1.75rem;font-weight:800}
-h2{font-size:1.15rem;font-weight:700}
-h3{font-size:1rem;font-weight:700}
-.num,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
-.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;padding-block:12px 4px}
-.brand b{font-family:var(--f-display);font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
-.brand small{color:var(--muted);font-size:.8rem}
-nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs a{flex:none;padding:10px 12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;border-bottom:3px solid transparent}
-nav.tabs a:hover{color:var(--ink)}
-nav.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{max-width:760px;margin:0 auto;min-height:56px;display:flex;align-items:center;gap:8px}
+.bar h1{font-size:1.2rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:8px 8px 8px 0;cursor:pointer}
+.tabs-top{display:none;gap:4px}
+.tabs-top a{padding:8px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
+.tabs-top a.on{color:var(--ink);background:var(--bg)}
+.tabs-bot{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs-bot a{display:grid;justify-items:center;gap:2px;padding:8px 4px 6px;color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:600}
+.tabs-bot a.on{color:var(--accent)}
+.tabs-bot svg{width:24px;height:24px}
+@media (min-width:760px){.tabs-top{display:flex}.tabs-bot{display:none}.page{padding-bottom:48px!important}#toast{bottom:24px!important}}
 
-main{padding-block:24px 64px;display:grid;gap:20px}
-.head > *{min-width:0}
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.fields .wide{grid-column:1/-1}
-label.f{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
-input[type=number]{font-family:var(--f-mono)}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-textarea{min-height:80px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.check{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.page{max-width:760px;margin:0 auto;padding-block:16px 104px;display:grid;gap:22px}
+.sec{display:grid;gap:8px;min-width:0}
+.sec > h2{font-size:.9rem;font-weight:600;color:var(--muted);padding-left:4px;display:flex;justify-content:space-between;gap:8px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.box > * + *{border-top:1px solid var(--line)}
+.pad{padding:14px 16px}
 
-.btn{font:600 .9rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+a.row,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:inherit;text-decoration:none;min-height:60px}
+a.row:hover{background:var(--bg)}
+.row + .row{border-top:1px solid var(--line)}
+.row .main{min-width:0;flex:1;display:grid;gap:1px}
+.row .main b{font-weight:600;overflow-wrap:anywhere}
+.row .sub{font-size:.88rem;color:var(--muted)}
+.row .end{text-align:right;flex:none}
+.late{color:var(--late)} .soon{color:var(--soon)}
+.chev{color:var(--line-2);flex:none}
+
+.form{display:grid;grid-template-columns:1fr;gap:12px;padding:14px 16px}
+@media (min-width:520px){.form{grid-template-columns:1fr 1fr}.form .full{grid-column:1/-1}}
+.f{display:grid;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:0 10px;height:44px;width:100%;min-width:0}
+textarea{height:auto;min-height:72px;padding:10px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.check{display:flex;align-items:center;gap:10px;font-size:1rem;color:var(--ink);font-weight:400;min-height:44px}
+
+.btn{font:inherit;font-weight:600;font-size:.95rem;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);height:44px;padding:0 16px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:6px 8px}
-.btn.ghost:hover{color:var(--ink)}
-.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--surface)}
-.btn.sm{padding:5px 10px;font-size:.82rem}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.link{border:0;background:none;color:var(--accent);padding:0 4px;height:auto;min-height:36px}
+.btn.del{color:var(--late)}
+.btn.armed{background:var(--late);border-color:var(--late);color:var(--surface);padding:0 12px}
+.btn.block{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns > *{flex:1 1 auto}
+.x{border:0;background:none;color:var(--muted);width:36px;height:44px;cursor:pointer;font-size:1.4rem;line-height:1;border-radius:8px}
+.x:hover{color:var(--late);background:var(--bg)}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:2px}
-.tile .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-.tile .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line-2);border-radius:9px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{font:inherit;font-size:.88rem;font-weight:600;border:0;background:none;color:var(--muted);height:38px;border-radius:7px;cursor:pointer;padding:0 4px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
 
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.s-poptavka{color:var(--muted)} .s-nabidka{color:var(--info)} .s-vyroba{color:var(--warn)} .s-montaz{color:var(--accent)} .s-hotovo{color:var(--ok)}
+[hidden]{display:none!important}
+/* položky, díly a ceník: řádek se souhrnem, klepnutím se rozbalí úprava */
+.itm > summary{min-height:58px}
+.itm > summary:hover{background:var(--bg)}
+.itm .end{font-weight:600}
+.itm .tog{color:var(--line-2);flex:none;transition:transform .15s}
+.itm[open] .tog{transform:rotate(180deg)}
+.itm[open] > summary{background:var(--bg)}
+.f2{grid-template-columns:1fr 1fr!important;padding-top:4px}
+.f2 .full{grid-column:1/-1}
+@media (min-width:640px){.f2{grid-template-columns:1fr 1fr 1fr 1fr!important}.f2 .half{grid-column:span 2}}
 
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:600 .82rem var(--f-body);padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tot{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:14px 16px}
+.tot span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.tot .big{font-size:1.3rem;font-weight:700;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
-.card .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.88rem}
-.card .meta dt{color:var(--muted)} .card .meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.late{color:var(--bad);font-weight:600} .soon{color:var(--warn);font-weight:600}
-
-.tbl-wrap{overflow-x:auto;margin:0 -4px}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.r,th.r{text-align:right}
-td input,td select{padding:6px 8px}
-.w-num{width:90px} .w-sm{width:70px} .w-typ{width:120px} .w-j{width:72px}
-tbody tr:last-child td{border-bottom:none}
-
-.sum{display:grid;grid-template-columns:1fr auto;gap:6px 18px;font-size:.95rem;max-width:420px;margin-left:auto;width:100%}
-.sum .t{border-top:2px solid var(--ink);padding-top:8px;font-family:var(--f-display);font-weight:800;font-size:1.25rem}
-.sum span:nth-child(even){text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:8px;min-width:0}
+.result{padding:16px;display:grid;gap:4px}
+.result .big{font-size:1.5rem;font-weight:700}
+.sheet{padding:12px 16px;display:grid;gap:6px}
 .sheet svg{width:100%;height:auto;display:block}
-.sheet svg text{font-family:var(--f-mono);fill:var(--ink)}
-.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.sheet svg text{fill:var(--ink);font-family:var(--font)}
+details > summary{cursor:pointer;list-style:none}
+details > summary::-webkit-details-marker{display:none}
+.note{font-size:.85rem;color:var(--muted);padding:0 4px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
 
-.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);padding:12px 16px;font-size:.92rem}
-.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
-.list{display:grid}
-.list > div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
-.list > div:last-child{border-bottom:none}
-.out{font-family:var(--f-display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums}
-.note{font-size:.82rem;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:.95rem;z-index:20;max-width:calc(100% - 32px)}
 #print-area{display:none}
 @media print{
-  header.top,main,#toast,body::before{display:none!important}
+  .bar,.tabs-bot,.page,#toast,body::before{display:none!important}
   body{background:#fff;color:#000}
-  #print-area{display:block;font:12pt/1.45 var(--f-body);padding:0 10mm}
-  #print-area table{font-size:10.5pt} #print-area th,#print-area td{border-bottom:1px solid #bbb;padding:5px 4px}
+  #print-area{display:block;font:11pt/1.45 var(--font);padding:0 8mm}
+  #print-area table{width:100%;border-collapse:collapse;margin-top:12px}
+  #print-area th,#print-area td{border-bottom:1px solid #bbb;padding:5px 4px;text-align:left}
+  #print-area .r{text-align:right}
 }
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand"><b>Hoblina</b><small>zakázky · nabídky · nářezy pro truhláře</small></div>
-    <nav class="tabs" id="tabs"></nav>
-  </div>
-</header>
-<main class="wrap" id="main"></main>
+<header class="bar"><div class="bar-in gut">
+  <button class="back" id="back" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Zakázky</button>
+  <h1 id="title">Zakázky</h1>
+  <nav class="tabs-top" id="tabs-top"></nav>
+</div></header>
+<main class="page gut" id="main"></main>
+<nav class="tabs-bot" id="tabs-bot"></nav>
 <div id="print-area"></div>
 <div id="toast" hidden></div>
 
 <script>
 "use strict";
-const LS = 'hoblina-v1';
+const KEY = 'hoblina-v2', OLD_KEY = 'hoblina-v1';
 const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-const STAVY = [
-  {k:'poptavka', t:'Poptávka'}, {k:'nabidka', t:'Nabídka'}, {k:'vyroba', t:'Ve výrobě'},
-  {k:'montaz', t:'Montáž'}, {k:'hotovo', t:'Hotovo'}
-];
-const TYPY = ['Materiál','Kování','Práce','Doprava','Ostatní'];
+const STAVY = [{k: 'poptavka', t: 'Poptávka'}, {k: 'nabidka', t: 'Nabídka'}, {k: 'vyroba', t: 'Výroba'}, {k: 'hotovo', t: 'Hotovo'}];
+const HRANY = [{t: 'bez hran', hl: 0, hs: 0}, {t: '1 dlouhá', hl: 1, hs: 0}, {t: '2 dlouhé', hl: 2, hs: 0}, {t: '2 dlouhé + 1 krátká', hl: 2, hs: 1}, {t: 'dokola', hl: 2, hs: 2}];
 const DPH = 0.21;
 
 const nf = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 2});
-const kc = v => new Intl.NumberFormat('cs-CZ', {style:'currency', currency:'CZK', maximumFractionDigits:0}).format(Math.round(v || 0));
+const kc = v => new Intl.NumberFormat('cs-CZ', {style: 'currency', currency: 'CZK', maximumFractionDigits: 0}).format(Math.round(v || 0));
 const uid = () => Math.random().toString(36).slice(2, 10);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const n = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; };
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = d => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
+const desky = c => c === 1 ? 'deska' : c >= 2 && c <= 4 ? 'desky' : 'desek';
 
 /* ---------- data ---------- */
 function seed() {
-  const z1 = uid(), z2 = uid(), z3 = uid();
+  const it = (popis, mn, j, cena, druh = 'm') => ({id: uid(), popis, mn, j, cena, druh});
+  const d = (nazev, l, s, ks, hrany, otacet = false) => ({id: uid(), nazev, l, s, ks, hrany, otacet});
   return {
     demo: true,
-    aktivni: z1,
-    nastaveni: { firma: 'Truhlářství (vaše jméno)', tel: '', email: '', ico: '', sazba: 650, dph: true },
+    nastaveni: {firma: '', ico: '', tel: '', email: '', sazba: 650, prirazka: 15, dph: true},
     cenik: [
-      {id: uid(), nazev: 'DTD laminovaná 18 mm, 2800×2070', typ: 'Materiál', j: 'deska', cena: 1650},
-      {id: uid(), nazev: 'MDF surová 18 mm, 2800×2070', typ: 'Materiál', j: 'deska', cena: 1450},
-      {id: uid(), nazev: 'HDF bílá 3 mm, 2800×2070', typ: 'Materiál', j: 'deska', cena: 420},
-      {id: uid(), nazev: 'ABS hrana 2 mm', typ: 'Materiál', j: 'm', cena: 18},
-      {id: uid(), nazev: 'ABS hrana 0,5 mm', typ: 'Materiál', j: 'm', cena: 7},
-      {id: uid(), nazev: 'Dubové řezivo, sušené', typ: 'Materiál', j: 'm³', cena: 32000},
-      {id: uid(), nazev: 'Pant s tlumením, naložený', typ: 'Kování', j: 'ks', cena: 95},
-      {id: uid(), nazev: 'Plnovýsuv s dotahem 500 mm', typ: 'Kování', j: 'pár', cena: 420},
-      {id: uid(), nazev: 'Úchytka 128 mm', typ: 'Kování', j: 'ks', cena: 80},
-      {id: uid(), nazev: 'Tvrdý voskový olej', typ: 'Materiál', j: 'l', cena: 890},
-      {id: uid(), nazev: 'Montáž u zákazníka', typ: 'Práce', j: 'hod', cena: 650},
-      {id: uid(), nazev: 'Doprava (dodávka)', typ: 'Doprava', j: 'km', cena: 16}
+      {id: uid(), nazev: 'DTD laminovaná 18 mm (2800×2070)', j: 'deska', cena: 1650, druh: 'm'},
+      {id: uid(), nazev: 'MDF 18 mm (2800×2070)', j: 'deska', cena: 1450, druh: 'm'},
+      {id: uid(), nazev: 'HDF záda 3 mm (2800×2070)', j: 'deska', cena: 420, druh: 'm'},
+      {id: uid(), nazev: 'ABS hrana 2 mm', j: 'm', cena: 18, druh: 'm'},
+      {id: uid(), nazev: 'Pant s tlumením', j: 'ks', cena: 95, druh: 'm'},
+      {id: uid(), nazev: 'Plnovýsuv s dotahem 500 mm', j: 'pár', cena: 420, druh: 'm'},
+      {id: uid(), nazev: 'Úchytka', j: 'ks', cena: 80, druh: 'm'},
+      {id: uid(), nazev: 'Olej na dřevo', j: 'l', cena: 890, druh: 'm'},
+      {id: uid(), nazev: 'Práce v dílně', j: 'hod', cena: 650, druh: 'p'},
+      {id: uid(), nazev: 'Montáž u zákazníka', j: 'hod', cena: 650, druh: 'p'},
+      {id: uid(), nazev: 'Doprava', j: 'km', cena: 16, druh: 'p'}
     ],
     zakazky: [
-      {id: z1, nazev: 'Kuchyňská linka 2,4 m', klient: 'Dvořákovi', tel: '+420 777 123 456', adresa: 'Tábor, Husova 12', termin: addDays(9), stav: 'vyroba', pozn: 'Dekor dub Halifax, úchytky černé. Pracovní deska od zákazníka.'},
-      {id: z2, nazev: 'Vestavěná skříň do podkroví', klient: 'Ing. Malá', tel: '+420 603 555 010', adresa: 'Písek, Nádražní 4', termin: addDays(32), stav: 'nabidka', pozn: 'Šikmina 35°, posuvné dveře.'},
-      {id: z3, nazev: 'Masivní dubový stůl 180×90', klient: 'Kavárna U Mlýna', tel: '+420 731 222 333', adresa: '', termin: addDays(55), stav: 'poptavka', pozn: 'Olej, kovová podnož – poptat zámečníka.'}
+      {id: uid(), nazev: 'Kuchyňská linka 2,4 m', klient: 'Dvořákovi', tel: '777 123 456', adresa: 'Tábor, Husova 12', termin: addDays(9), stav: 'vyroba',
+        pozn: 'Dekor dub Halifax, černé úchytky. Pracovní desku dodá zákazník.',
+        polozky: [it('DTD 18 mm dub Halifax', 3, 'deska', 1890), it('ABS hrana 2 mm', 48, 'm', 18), it('Plnovýsuv s dotahem 500 mm', 6, 'pár', 420),
+          it('Pant s tlumením', 10, 'ks', 95), it('Práce v dílně', 22, 'hod', 650, 'p'), it('Montáž u zákazníka', 8, 'hod', 650, 'p'), it('Doprava', 60, 'km', 16, 'p')]},
+      {id: uid(), nazev: 'Vestavěná skříň do podkroví', klient: 'Ing. Malá', tel: '603 555 010', adresa: 'Písek, Nádražní 4', termin: addDays(32), stav: 'nabidka',
+        pozn: 'Šikmina 35°, posuvné dveře.', polozky: [it('DTD 18 mm bílá', 4, 'deska', 1650), it('Posuvný systém dveří', 1, 'sada', 6900), it('Výroba a montáž', 26, 'hod', 650, 'p')]},
+      {id: uid(), nazev: 'Dubový stůl 180×90', klient: 'Kavárna U Mlýna', tel: '731 222 333', adresa: '', termin: addDays(55), stav: 'poptavka', pozn: 'Olej, kovová podnož od zámečníka.', polozky: []},
+      {id: uid(), nazev: 'Botník do chodby', klient: 'Novák', tel: '', adresa: '', termin: addDays(-12), stav: 'hotovo', pozn: '', polozky: [it('DTD 18 mm bílá', 1, 'deska', 1650), it('Práce v dílně', 6, 'hod', 650, 'p')]}
     ],
-    nabidky: {
-      [z1]: { marze: 15, sleva: 0, polozky: [
-        {id: uid(), popis: 'DTD laminovaná 18 mm, dub Halifax', typ: 'Materiál', mn: 3, j: 'deska', cena: 1890},
-        {id: uid(), popis: 'ABS hrana 2 mm', typ: 'Materiál', mn: 48, j: 'm', cena: 18},
-        {id: uid(), popis: 'Plnovýsuv s dotahem 500 mm', typ: 'Kování', mn: 6, j: 'pár', cena: 420},
-        {id: uid(), popis: 'Pant s tlumením, naložený', typ: 'Kování', mn: 10, j: 'ks', cena: 95},
-        {id: uid(), popis: 'Výroba korpusů a čel', typ: 'Práce', mn: 22, j: 'hod', cena: 650},
-        {id: uid(), popis: 'Montáž u zákazníka', typ: 'Práce', mn: 8, j: 'hod', cena: 650},
-        {id: uid(), popis: 'Doprava', typ: 'Doprava', mn: 60, j: 'km', cena: 16}
-      ]},
-      [z2]: { marze: 15, sleva: 5, polozky: [
-        {id: uid(), popis: 'DTD laminovaná 18 mm, bílá', typ: 'Materiál', mn: 4, j: 'deska', cena: 1650},
-        {id: uid(), popis: 'Posuvný systém dveří', typ: 'Kování', mn: 1, j: 'sada', cena: 6900},
-        {id: uid(), popis: 'Výroba a montáž', typ: 'Práce', mn: 26, j: 'hod', cena: 650}
-      ]}
-    },
     narez: {
-      deska: { nazev: 'DTD 18 mm dub Halifax', w: 2800, h: 2070, t: 18, kerf: 4, trim: 10, cena: 1890, cenaHrany: 18 },
-      dily: [
-        {id: uid(), nazev: 'Bočnice spodní', l: 720, s: 560, ks: 6, dekor: true, hl: 1, hs: 0},
-        {id: uid(), nazev: 'Dno / strop', l: 764, s: 560, ks: 4, dekor: true, hl: 1, hs: 0},
-        {id: uid(), nazev: 'Police', l: 762, s: 520, ks: 2, dekor: true, hl: 1, hs: 0},
-        {id: uid(), nazev: 'Dvířka', l: 716, s: 397, ks: 4, dekor: true, hl: 2, hs: 2},
-        {id: uid(), nazev: 'Čelo zásuvky', l: 796, s: 236, ks: 3, dekor: true, hl: 2, hs: 2},
-        {id: uid(), nazev: 'Bočnice horní', l: 700, s: 320, ks: 6, dekor: true, hl: 1, hs: 0}
-      ]
+      deska: {nazev: 'DTD 18 mm dub Halifax', w: 2800, h: 2070, kerf: 4, trim: 10, cena: 1890, cenaHrany: 18},
+      dily: [d('Bočnice spodní', 720, 560, 6, 1), d('Dno a strop', 764, 560, 4, 1), d('Police', 762, 520, 2, 1),
+        d('Dvířka', 716, 397, 4, 4), d('Čelo zásuvky', 796, 236, 3, 4), d('Bočnice horní', 700, 320, 6, 1)]
     }
   };
 }
-function load() { try { const r = localStorage.getItem(LS); if (r) return JSON.parse(r); } catch (e) {} return seed(); }
+/* převod dat ze staré verze (záložky Přehled/Nabídka/Kalkulačky) */
+function migrate(o) {
+  const druh = t => (t === 'Materiál' || t === 'Kování') ? 'm' : 'p';
+  const nb = o.nabidky || {};
+  const hr = (hl, hs) => hs >= 2 ? 4 : hs === 1 ? 3 : Math.min(2, hl || 0);
+  return {
+    demo: !!o.demo,
+    nastaveni: {firma: '', ico: '', tel: '', email: '', sazba: 650, dph: true, ...(o.nastaveni || {}), prirazka: (Object.values(nb)[0] || {}).marze ?? 15},
+    cenik: (o.cenik || []).map(c => ({id: c.id, nazev: c.nazev, j: c.j, cena: c.cena, druh: druh(c.typ)})),
+    zakazky: (o.zakazky || []).map(z => ({...z, stav: z.stav === 'montaz' ? 'vyroba' : z.stav,
+      polozky: ((nb[z.id] || {}).polozky || []).map(p => ({id: p.id, popis: p.popis, mn: p.mn, j: p.j, cena: p.cena, druh: druh(p.typ)}))})),
+    narez: {deska: o.narez.deska, dily: o.narez.dily.map(d => ({id: d.id, nazev: d.nazev, l: d.l, s: d.s, ks: d.ks, otacet: !d.dekor, hrany: hr(d.hl, d.hs)}))}
+  };
+}
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+  try { const o = localStorage.getItem(OLD_KEY); if (o) return migrate(JSON.parse(o)); } catch (e) {}
+  return seed();
+}
 let S = load();
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 150); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2200); }
-function armed(btn, fn, label = 'Opravdu smazat?') {
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
+function armed(btn, fn, label) {
   if (btn.dataset.armed) { fn(); return; }
-  btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = label; btn.classList.add('danger');
-  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; btn.classList.remove('danger'); } }, 3000);
+  btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = label; btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; btn.classList.remove('armed'); } }, 3000);
 }
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast('Zkopírováno do schránky'); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-    ta.remove(); toast(ok ? 'Zkopírováno do schránky' : 'Kopírování se nepodařilo');
+    ta.remove(); toast(ok ? msg : 'Kopírování se nepodařilo');
   }
 }
-const stav = k => STAVY.find(s => s.k === k) || STAVY[0];
-const pill = k => `<span class="pill s-${k}">${stav(k).t}</span>`;
-function terminInfo(d) {
-  if (!d) return '<span class="muted">bez termínu</span>';
-  const days = Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
-  const ds = new Date(d + 'T12:00').toLocaleDateString('cs-CZ');
-  if (days < 0) return `<span class="late">${ds} · ${-days} dní po termínu</span>`;
-  if (days === 0) return `<span class="soon">${ds} · dnes</span>`;
-  if (days <= 14) return `<span class="soon">${ds} · za ${days} dní</span>`;
-  return `${ds} <span class="muted">· za ${days} dní</span>`;
+const datum = d => new Date(d + 'T12:00').toLocaleDateString('cs-CZ', {day: 'numeric', month: 'numeric'});
+function termin(z) {
+  if (!z.termin) return {t: 'bez termínu', c: ''};
+  if (z.stav === 'hotovo') return {t: 'termín ' + datum(z.termin), c: ''};
+  const days = Math.round((new Date(z.termin + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+  if (days < 0) return {t: `${-days} dní po termínu`, c: 'late'};
+  if (days === 0) return {t: 'termín dnes', c: 'late'};
+  if (days <= 14) return {t: `za ${days} dní (${datum(z.termin)})`, c: 'soon'};
+  return {t: 'termín ' + datum(z.termin), c: ''};
 }
-function nabidka(zid) {
-  if (!S.nabidky[zid]) S.nabidky[zid] = { marze: 15, sleva: 0, polozky: [] };
-  return S.nabidky[zid];
-}
-function spocti(zid) {
-  const nb = S.nabidky[zid]; const r = {mat: 0, kov: 0, prace: 0, ost: 0, matM: 0, mezi: 0, sleva: 0, zaklad: 0, dph: 0, celkem: 0};
-  if (!nb) return r;
-  for (const p of nb.polozky) {
-    const c = n(p.mn) * n(p.cena);
-    if (p.typ === 'Materiál') r.mat += c; else if (p.typ === 'Kování') r.kov += c; else if (p.typ === 'Práce') r.prace += c; else r.ost += c;
-  }
-  r.matM = (r.mat + r.kov) * (1 + n(nb.marze) / 100);
-  r.mezi = r.matM + r.prace + r.ost;
-  r.sleva = r.mezi * n(nb.sleva) / 100;
-  r.zaklad = r.mezi - r.sleva;
+function spocti(z) {
+  const r = {mat: 0, prace: 0};
+  for (const p of z.polozky) { const c = n(p.mn) * n(p.cena); if (p.druh === 'm') r.mat += c; else r.prace += c; }
+  r.prir = r.mat * n(S.nastaveni.prirazka) / 100;
+  r.zaklad = r.mat + r.prir + r.prace;
   r.dph = S.nastaveni.dph ? r.zaklad * DPH : 0;
   r.celkem = r.zaklad + r.dph;
   return r;
 }
-const prodejniCena = (p, nb) => (p.typ === 'Materiál' || p.typ === 'Kování') ? n(p.cena) * (1 + n(nb.marze) / 100) : n(p.cena);
+const prodej = p => p.druh === 'm' ? n(p.cena) * (1 + n(S.nastaveni.prirazka) / 100) : n(p.cena);
+const DRUH = [{v: 'm', t: 'Materiál'}, {v: 'p', t: 'Práce'}];
 
-/* ---------- routing ---------- */
-const VIEWS = {
-  prehled: {t: 'Přehled', r: vPrehled},
-  zakazky: {t: 'Zakázky', r: vZakazky},
-  nabidka: {t: 'Nabídka', r: vNabidka},
-  narez: {t: 'Nářezový plán', r: vNarez},
-  kalkulacky: {t: 'Kalkulačky', r: vKalk},
-  cenik: {t: 'Ceník a data', r: vCenik}
+/* Seznam s rozbalovací úpravou – společný pro rozpočet, díly i ceník.
+   cfg: {title(o), sub(o), end(o)?, fields:[{k,label,type:'text'|'num'|'select'|'check',opts?,cls?}], empty, rm, change?} */
+const TOG = '<svg class="tog" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function pole(f, o) {
+  const v = o[f.k], c = f.cls || '';
+  if (f.type === 'check') return `<label class="check ${c}"><input type="checkbox" data-k="${f.k}" ${v ? 'checked' : ''}>${f.label}</label>`;
+  if (f.type === 'select') return `<label class="f ${c}">${f.label}<select data-k="${f.k}">${f.opts.map(x => `<option value="${x.v}" ${String(x.v) === String(v) ? 'selected' : ''}>${x.t}</option>`).join('')}</select></label>`;
+  if (f.type === 'num') return `<label class="f ${c}">${f.label}<input data-k="${f.k}" type="number" inputmode="decimal" step="any" min="0" value="${v}"></label>`;
+  return `<label class="f ${c}">${f.label}<input data-k="${f.k}" value="${esc(v)}"></label>`;
+}
+function seznam(el, arr, cfg, openId, focusK) {
+  if (!arr.length) { el.innerHTML = `<p class="empty">${cfg.empty}</p>`; return; }
+  el.innerHTML = arr.map(o => `<details class="itm" data-id="${o.id}" ${o.id === openId ? 'open' : ''}>
+    <summary class="row"><span class="main"><b class="t"></b><span class="sub"></span></span>${cfg.end ? '<span class="end num"></span>' : ''}${TOG}</summary>
+    <div class="form f2">${cfg.fields.map(f => pole(f, o)).join('')}<div class="full"><button type="button" class="btn link del rm">${cfg.rm}</button></div></div></details>`).join('');
+  $$('.itm', el).forEach(d => {
+    const o = arr.find(x => x.id === d.dataset.id);
+    const shrn = () => {
+      $('.t', d).textContent = cfg.title(o); $('.sub', d).textContent = cfg.sub(o);
+      if (cfg.end) $('.end', d).textContent = cfg.end(o);
+    };
+    $$('[data-k]', d).forEach(i => {
+      const f = cfg.fields.find(x => x.k === i.dataset.k);
+      i.oninput = i.onchange = () => {
+        o[f.k] = f.type === 'check' ? i.checked : (f.type === 'num' || f.numVal) ? n(i.value) : i.value;
+        save(); shrn(); cfg.change && cfg.change();
+      };
+    });
+    $('.rm', d).onclick = () => { arr.splice(arr.indexOf(o), 1); save(); seznam(el, arr, cfg); cfg.change && cfg.change(); };
+    shrn();
+  });
+  const op = openId && $(`.itm[data-id="${openId}"] [data-k="${focusK || cfg.fields[0].k}"]`, el);
+  if (op) { op.focus(); if (op.select) op.select(); }
+}
+
+/* ---------- navigace ---------- */
+const IC = {
+  zakazky: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  narez: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M12 11h9"/></svg>',
+  cenik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>'
 };
+const TABS = [{k: 'zakazky', t: 'Zakázky'}, {k: 'narez', t: 'Nářez'}, {k: 'cenik', t: 'Ceník'}];
+const TITLES = {zakazky: 'Zakázky', narez: 'Nářezový plán', cenik: 'Ceník a nastavení'};
 function route() {
-  const k = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'prehled';
-  $('#tabs').innerHTML = Object.entries(VIEWS).map(([id, v]) => `<a href="#${id}" class="${id === k ? 'on' : ''}">${v.t}</a>`).join('');
-  const m = $('#main'); m.innerHTML = ''; VIEWS[k].r(m);
+  const h = location.hash.slice(1);
+  let tab = TABS.some(t => t.k === h) ? h : 'zakazky', detail = null;
+  if (h.startsWith('zakazka-')) { detail = S.zakazky.find(z => z.id === h.slice(8)); tab = 'zakazky'; }
+  $('#tabs-top').innerHTML = TABS.map(t => `<a href="#${t.k}" class="${t.k === tab ? 'on' : ''}">${t.t}</a>`).join('');
+  $('#tabs-bot').innerHTML = TABS.map(t => `<a href="#${t.k}" class="${t.k === tab ? 'on' : ''}">${IC[t.k]}${t.t}</a>`).join('');
+  $('#back').hidden = !detail;
+  $('#title').textContent = detail ? (detail.nazev || 'Nová zakázka') : TITLES[tab];
+  const m = $('#main'); m.innerHTML = '';
+  if (detail) vDetail(m, detail); else ({zakazky: vZakazky, narez: vNarez, cenik: vCenik})[tab](m);
   window.scrollTo(0, 0);
 }
+$('#back').onclick = () => { location.hash = 'zakazky'; };
 window.addEventListener('hashchange', route);
 
-/* ---------- přehled ---------- */
-function vPrehled(m) {
-  const akt = S.zakazky.filter(z => z.stav !== 'hotovo');
-  const vyroba = S.zakazky.filter(z => z.stav === 'vyroba' || z.stav === 'montaz');
-  const otevrene = S.zakazky.filter(z => z.stav === 'nabidka').reduce((a, z) => a + spocti(z.id).celkem, 0);
-  const rozprac = vyroba.reduce((a, z) => a + spocti(z.id).celkem, 0);
-  const terminy = akt.filter(z => z.termin).sort((a, b) => a.termin.localeCompare(b.termin));
-  m.innerHTML = `
-    ${S.demo ? `<div class="banner"><span>Prohlížíte <b>ukázková data</b> (smyšlené zakázky a orientační ceny). Upravte je, nebo začněte načisto.</span>
-      <button class="btn sm" id="p-reset">Začít s prázdnou dílnou</button></div>` : ''}
-    <div class="head"><h1>Přehled dílny</h1><a class="btn primary" href="#zakazky" id="p-new">+ Nová zakázka</a></div>
-    <div class="tiles">
-      <div class="tile"><span class="k">Aktivní zakázky</span><span class="v">${akt.length}</span></div>
-      <div class="tile"><span class="k">Ve výrobě a montáži</span><span class="v">${vyroba.length}</span></div>
-      <div class="tile"><span class="k">Rozpracováno (s DPH)</span><span class="v">${kc(rozprac)}</span></div>
-      <div class="tile"><span class="k">Odeslané nabídky</span><span class="v">${kc(otevrene)}</span></div>
-    </div>
-    <div class="grid2">
-      <section class="panel"><h2>Nejbližší termíny</h2>
-        ${terminy.length ? `<div class="list">${terminy.slice(0, 6).map(z => `<div><span style="min-width:0"><b>${esc(z.nazev)}</b><br><span class="note">${esc(z.klient)} · ${terminInfo(z.termin)}</span></span>${pill(z.stav)}</div>`).join('')}</div>`
-          : `<div class="empty">Žádné aktivní zakázky s termínem.<a class="btn" href="#zakazky">Přidat zakázku</a></div>`}
-      </section>
-      <section class="panel"><h2>Zakázky podle stavu</h2>
-        <div class="list">${STAVY.map(s => { const c = S.zakazky.filter(z => z.stav === s.k); return `<div>${pill(s.k)}<span class="num">${c.length} · ${kc(c.reduce((a, z) => a + spocti(z.id).celkem, 0))}</span></div>`; }).join('')}</div>
-        <p class="note">Částky jsou součty nabídek včetně DPH${S.nastaveni.dph ? '' : ' (DPH vypnuto – neplátce)'}.</p>
-      </section>
-    </div>`;
-  const r = $('#p-reset', m);
-  if (r) r.onclick = () => armed(r, () => {
-    S.zakazky = []; S.nabidky = {}; S.narez.dily = []; S.demo = false; S.aktivni = null; save(); route(); toast('Ukázková data smazána, ceník zůstal');
-  }, 'Smazat ukázky?');
-  $('#p-new', m).onclick = () => { sessionStorageSet('openNew', '1'); };
-}
-function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { window['_' + k] = v; } }
-function sessionStorageTake(k) { let v = null; try { v = sessionStorage.getItem(k); sessionStorage.removeItem(k); } catch (e) { v = window['_' + k]; window['_' + k] = null; } return v; }
-
 /* ---------- zakázky ---------- */
-let zFiltr = 'aktivni';
+function rowZak(z) {
+  const t = termin(z);
+  return `<a class="row" href="#zakazka-${z.id}">
+    <span class="main"><b>${esc(z.nazev) || 'Bez názvu'}</b><span class="sub">${esc(z.klient) || 'bez zákazníka'} · <span class="${t.c}">${t.t}</span></span></span>
+    <span class="end num">${z.polozky.length ? kc(spocti(z).celkem) : ''}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>`;
+}
 function vZakazky(m) {
+  const by = k => S.zakazky.filter(z => z.stav === k).sort((a, b) => (a.termin || '9999').localeCompare(b.termin || '9999'));
+  const skup = [['vyroba', 'Ve výrobě'], ['nabidka', 'Poslané nabídky'], ['poptavka', 'Poptávky']];
+  const hotove = by('hotovo').reverse();
   m.innerHTML = `
-    <div class="head"><h1>Zakázky</h1><button class="btn primary" id="z-new">+ Nová zakázka</button></div>
-    <form class="panel" id="z-form" hidden>
-      <h2 id="z-ftitle">Nová zakázka</h2>
-      <div class="fields">
-        <label class="f wide">Název zakázky<input id="z-nazev" required placeholder="např. Šatní skříň do ložnice"></label>
-        <label class="f">Zákazník<input id="z-klient" placeholder="Jméno / firma"></label>
-        <label class="f">Telefon<input id="z-tel" type="tel" autocomplete="off"></label>
-        <label class="f">Adresa<input id="z-adresa"></label>
-        <label class="f">Termín<input id="z-termin" type="date"></label>
-        <label class="f">Stav<select id="z-stav">${STAVY.map(s => `<option value="${s.k}">${s.t}</option>`).join('')}</select></label>
-        <label class="f wide">Poznámka (materiál, dekor, kování…)<textarea id="z-pozn"></textarea></label>
-      </div>
-      <div class="row"><button class="btn primary" type="submit">Uložit zakázku</button><button class="btn" type="button" id="z-cancel">Zrušit</button></div>
-    </form>
-    <div class="chips" id="z-chips"></div>
-    <div class="cards" id="z-list"></div>`;
-  const form = $('#z-form', m); let editId = null;
-  const open = z => {
-    editId = z ? z.id : null; form.hidden = false;
-    $('#z-ftitle').textContent = z ? 'Upravit zakázku' : 'Nová zakázka';
-    ['nazev', 'klient', 'tel', 'adresa', 'termin', 'pozn'].forEach(f => $('#z-' + f).value = z ? (z[f] || '') : '');
-    $('#z-stav').value = z ? z.stav : 'poptavka';
-    $('#z-nazev').focus(); form.scrollIntoView({block: 'nearest'});
+    <button class="btn pri block" id="z-new">+ Nová zakázka</button>
+    ${S.zakazky.length ? '' : '<div class="box"><p class="empty">Zatím tu nic není. Založte první zakázku – zákazník, termín a rozpočet budou na jednom místě.</p></div>'}
+    ${skup.map(([k, t]) => { const zs = by(k); return zs.length ? `<section class="sec"><h2><span>${t}</span><span class="num">${zs.length}</span></h2><div class="box">${zs.map(rowZak).join('')}</div></section>` : ''; }).join('')}
+    ${hotove.length ? `<details class="sec"><summary class="note" style="font-weight:600;padding:4px">Hotové zakázky (${hotove.length})</summary><div class="box" style="margin-top:8px">${hotove.map(rowZak).join('')}</div></details>` : ''}
+    ${S.demo ? `<p class="note">Zakázky a ceny jsou ukázkové, ať vidíte, jak to funguje. <button class="btn link" id="z-clear">Smazat ukázky</button></p>` : ''}`;
+  $('#z-new', m).onclick = () => {
+    const z = {id: uid(), nazev: '', klient: '', tel: '', adresa: '', termin: '', stav: 'poptavka', pozn: '', polozky: []};
+    S.zakazky.unshift(z); save(); location.hash = 'zakazka-' + z.id; setTimeout(() => $('#d-nazev') && $('#d-nazev').focus(), 60);
   };
-  $('#z-new', m).onclick = () => open(null);
-  $('#z-cancel', m).onclick = () => { form.hidden = true; };
-  form.onsubmit = e => {
-    e.preventDefault();
-    const d = {}; ['nazev', 'klient', 'tel', 'adresa', 'termin', 'pozn', 'stav'].forEach(f => d[f] = $('#z-' + f).value.trim());
-    if (editId) Object.assign(S.zakazky.find(z => z.id === editId), d);
-    else { const z = {id: uid(), ...d}; S.zakazky.unshift(z); S.aktivni = z.id; }
-    save(); form.hidden = true; list(); toast(editId ? 'Zakázka upravena' : 'Zakázka přidána');
-  };
-  const filtry = [{k: 'aktivni', t: 'Aktivní'}, {k: 'vse', t: 'Vše'}, ...STAVY];
-  function list() {
-    $('#z-chips', m).innerHTML = filtry.map(f => `<button class="chip ${zFiltr === f.k ? 'on' : ''}" data-f="${f.k}">${f.t}</button>`).join('');
-    $$('#z-chips .chip', m).forEach(b => b.onclick = () => { zFiltr = b.dataset.f; list(); });
-    let zs = S.zakazky.filter(z => zFiltr === 'vse' ? true : zFiltr === 'aktivni' ? z.stav !== 'hotovo' : z.stav === zFiltr);
-    zs = zs.slice().sort((a, b) => (a.termin || '9999').localeCompare(b.termin || '9999'));
-    const el = $('#z-list', m);
-    if (!zs.length) { el.innerHTML = `<div class="empty" style="grid-column:1/-1">V tomto filtru nejsou žádné zakázky.</div>`; return; }
-    el.innerHTML = zs.map(z => `
-      <article class="card" data-id="${z.id}">
-        <div class="row" style="justify-content:space-between;align-items:start;flex-wrap:nowrap"><h3 style="min-width:0">${esc(z.nazev)}</h3>
-          <select class="z-st" aria-label="Stav" style="width:auto">${STAVY.map(s => `<option value="${s.k}" ${s.k === z.stav ? 'selected' : ''}>${s.t}</option>`).join('')}</select></div>
-        <div>${pill(z.stav)}</div>
-        <dl class="meta">
-          <dt>Zákazník</dt><dd>${esc(z.klient) || '—'}</dd>
-          ${z.tel ? `<dt>Telefon</dt><dd class="mono">${esc(z.tel)}</dd>` : ''}
-          ${z.adresa ? `<dt>Adresa</dt><dd>${esc(z.adresa)}</dd>` : ''}
-          <dt>Termín</dt><dd>${terminInfo(z.termin)}</dd>
-          <dt>Nabídka</dt><dd class="num">${S.nabidky[z.id] && S.nabidky[z.id].polozky.length ? kc(spocti(z.id).celkem) : '<span class="muted">zatím není</span>'}</dd>
-        </dl>
-        ${z.pozn ? `<p class="note" style="margin:0">${esc(z.pozn)}</p>` : ''}
-        <div class="row"><button class="btn sm primary z-nab">Nabídka</button><button class="btn sm z-edit">Upravit</button><button class="btn sm ghost z-del">Smazat</button></div>
-      </article>`).join('');
-    $$('.card', el).forEach(c => {
-      const z = S.zakazky.find(x => x.id === c.dataset.id);
-      $('.z-st', c).onchange = e => { z.stav = e.target.value; save(); list(); };
-      $('.z-nab', c).onclick = () => { S.aktivni = z.id; save(); location.hash = 'nabidka'; };
-      $('.z-edit', c).onclick = () => open(z);
-      $('.z-del', c).onclick = e => armed(e.target, () => { S.zakazky = S.zakazky.filter(x => x.id !== z.id); delete S.nabidky[z.id]; save(); list(); toast('Zakázka smazána'); });
-    });
-  }
-  list();
-  if (sessionStorageTake('openNew')) open(null);
+  const c = $('#z-clear', m);
+  if (c) c.onclick = () => armed(c, () => { S.zakazky = []; S.narez.dily = []; S.demo = false; save(); route(); toast('Ukázky smazány, ceník zůstal'); }, 'Klepněte znovu');
 }
 
-/* ---------- nabídka ---------- */
-function vNabidka(m) {
-  if (!S.zakazky.length) { m.innerHTML = `<h1>Nabídka</h1><div class="empty">Nabídka patří k zakázce. Nejdřív si založte zakázku.<a class="btn primary" href="#zakazky">Založit zakázku</a></div>`; return; }
-  if (!S.zakazky.find(z => z.id === S.aktivni)) S.aktivni = S.zakazky[0].id;
-  const z = S.zakazky.find(x => x.id === S.aktivni); const nb = nabidka(z.id);
+/* ---------- detail zakázky ---------- */
+function vDetail(m, z) {
   m.innerHTML = `
-    <div class="head"><h1>Cenová nabídka</h1>
-      <label class="f" style="min-width:min(100%,320px)">Zakázka<select id="n-zak">${S.zakazky.map(x => `<option value="${x.id}" ${x.id === z.id ? 'selected' : ''}>${esc(x.nazev)} – ${esc(x.klient)}</option>`).join('')}</select></label></div>
-    <section class="panel">
-      <div class="row" style="justify-content:space-between"><h2>Položky</h2>
-        <div class="row">
-          <select id="n-cen" style="flex:1 1 200px;min-width:0" aria-label="Položka z ceníku"><option value="">Z ceníku…</option>${S.cenik.map(c => `<option value="${c.id}">${esc(c.nazev)} (${kc(c.cena)}/${esc(c.j)})</option>`).join('')}</select>
-          <button class="btn sm" id="n-add">+ Položka</button><button class="btn sm" id="n-hod">+ Hodiny práce</button><button class="btn sm" id="n-nar">+ Z nářezového plánu</button>
-        </div></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Popis</th><th>Typ</th><th class="r">Množství</th><th>Jedn.</th><th class="r">Nákup / sazba</th><th class="r">Celkem</th><th></th></tr></thead>
-        <tbody id="n-rows"></tbody></table></div>
-    </section>
-    <div class="grid2">
-      <section class="panel"><h2>Podmínky</h2>
-        <div class="fields">
-          <label class="f">Přirážka na materiál a kování %<input type="number" id="n-marze" min="0" step="1" value="${nb.marze}"></label>
-          <label class="f">Sleva pro zákazníka %<input type="number" id="n-sleva" min="0" max="100" step="1" value="${nb.sleva}"></label>
-          <label class="check wide"><input type="checkbox" id="n-dph" ${S.nastaveni.dph ? 'checked' : ''}> Jsem plátce DPH (21 %)</label>
-        </div>
-        <p class="note">Přirážka se zákazníkovi nezobrazuje – v textu nabídky je už započtená v jednotkových cenách materiálu a kování.</p>
-      </section>
-      <section class="panel"><h2>Souhrn</h2><div class="sum" id="n-sum"></div>
-        <div class="row" style="justify-content:flex-end"><button class="btn" id="n-copy">Kopírovat text nabídky</button>${FRAMED ? '' : '<button class="btn primary" id="n-print">Tisk / PDF</button>'}</div>
-      </section>
-    </div>`;
-  $('#n-zak', m).onchange = e => { S.aktivni = e.target.value; save(); route(); };
-  const rowsEl = $('#n-rows', m);
-  function rows() {
-    if (!nb.polozky.length) { rowsEl.innerHTML = `<tr><td colspan="7"><div class="empty">Nabídka je prázdná. Přidejte položku z ceníku, hodiny práce nebo desky z nářezového plánu.</div></td></tr>`; sum(); return; }
-    rowsEl.innerHTML = nb.polozky.map(p => `<tr data-id="${p.id}">
-      <td style="min-width:220px"><input data-k="popis" value="${esc(p.popis)}" aria-label="Popis"></td>
-      <td><select data-k="typ" class="w-typ" aria-label="Typ">${TYPY.map(t => `<option ${t === p.typ ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-      <td class="r"><input data-k="mn" type="number" step="any" min="0" class="w-num" value="${p.mn}" aria-label="Množství"></td>
-      <td><input data-k="j" class="w-j" value="${esc(p.j)}" aria-label="Jednotka"></td>
-      <td class="r"><input data-k="cena" type="number" step="any" min="0" class="w-num" value="${p.cena}" aria-label="Cena za jednotku"></td>
-      <td class="r num rc">${kc(n(p.mn) * n(p.cena))}</td>
-      <td><button class="btn ghost sm n-x" aria-label="Odebrat položku">✕</button></td></tr>`).join('');
-    $$('tr[data-id]', rowsEl).forEach(tr => {
-      const p = nb.polozky.find(x => x.id === tr.dataset.id);
-      $$('[data-k]', tr).forEach(i => i.oninput = i.onchange = () => {
-        const k = i.dataset.k; p[k] = (k === 'mn' || k === 'cena') ? n(i.value) : i.value;
-        $('.rc', tr).textContent = kc(n(p.mn) * n(p.cena)); save(); sum();
-      });
-      $('.n-x', tr).onclick = () => { nb.polozky = nb.polozky.filter(x => x !== p); save(); rows(); };
-    });
-    sum();
-  }
-  function sum() {
-    const r = spocti(z.id);
-    $('#n-sum', m).innerHTML = `
-      <span>Materiál a kování (nákup)</span><span>${kc(r.mat + r.kov)}</span>
-      <span>Materiál a kování s přirážkou</span><span>${kc(r.matM)}</span>
-      <span>Práce</span><span>${kc(r.prace)}</span>
-      <span>Doprava a ostatní</span><span>${kc(r.ost)}</span>
-      ${r.sleva ? `<span>Sleva ${nf.format(n(nb.sleva))} %</span><span>−${kc(r.sleva)}</span>` : ''}
-      <span>Základ</span><span>${kc(r.zaklad)}</span>
-      <span>DPH ${S.nastaveni.dph ? '21 %' : '(neplátce)'}</span><span>${kc(r.dph)}</span>
-      <span class="t">Celkem</span><span class="t">${kc(r.celkem)}</span>
-      <span class="note">Váš zisk z přirážky</span><span class="note">${kc(r.matM - r.mat - r.kov)}</span>`;
-  }
-  const add = p => { nb.polozky.push({id: uid(), popis: '', typ: 'Materiál', mn: 1, j: 'ks', cena: 0, ...p}); save(); rows(); };
-  $('#n-add', m).onclick = () => { add({}); const ins = $$('input[data-k=popis]', rowsEl); ins[ins.length - 1].focus(); };
-  $('#n-hod', m).onclick = () => add({popis: 'Výroba v dílně', typ: 'Práce', mn: 8, j: 'hod', cena: n(S.nastaveni.sazba)});
-  $('#n-cen', m).onchange = e => { const c = S.cenik.find(x => x.id === e.target.value); if (c) add({popis: c.nazev, typ: c.typ, j: c.j, cena: c.cena}); e.target.value = ''; };
-  $('#n-nar', m).onclick = () => {
-    const r = narezVysledek();
-    if (!r.sheets.length) { toast('Nářezový plán je prázdný'); return; }
-    const d = S.narez.deska;
-    add({popis: `${d.nazev} ${d.w}×${d.h}`, typ: 'Materiál', mn: r.sheets.length, j: 'deska', cena: n(d.cena)});
-    if (r.hrany > 0) add({popis: 'ABS hrana (olepení)', typ: 'Materiál', mn: Math.ceil(r.hrany), j: 'm', cena: n(d.cenaHrany)});
-    toast(`Přidáno: ${r.sheets.length} desek, ${Math.ceil(r.hrany)} m hran`);
+    <div class="seg" id="d-stav" role="group" aria-label="Stav zakázky">${STAVY.map(s => `<button data-k="${s.k}" class="${s.k === z.stav ? 'on' : ''}" aria-pressed="${s.k === z.stav}">${s.t}</button>`).join('')}</div>
+    <section class="sec"><h2>Zakázka</h2><div class="box"><div class="form">
+      <label class="f full">Co se dělá<input id="d-nazev" value="${esc(z.nazev)}" placeholder="např. Šatní skříň do ložnice"></label>
+      <label class="f">Zákazník<input id="d-klient" value="${esc(z.klient)}"></label>
+      <label class="f">Telefon<input id="d-tel" type="tel" value="${esc(z.tel)}"></label>
+      <label class="f">Adresa<input id="d-adresa" value="${esc(z.adresa)}"></label>
+      <label class="f">Termín<input id="d-termin" type="date" value="${esc(z.termin)}"></label>
+      <label class="f full">Poznámka<textarea id="d-pozn" placeholder="materiál, dekor, kování, rozměry…">${esc(z.pozn)}</textarea></label>
+    </div></div></section>
+    <section class="sec"><h2>Rozpočet</h2><div class="box">
+      <div id="d-rows"></div>
+      <div class="pad" style="display:grid;gap:8px">
+        <select id="d-cen" aria-label="Přidat z ceníku"><option value="">+ Přidat z ceníku…</option>${S.cenik.map(c => `<option value="${c.id}">${esc(c.nazev)} – ${kc(c.cena)}/${esc(c.j)}</option>`).join('')}</select>
+        <div class="btns"><button class="btn" id="d-add">+ Vlastní položka</button><button class="btn" id="d-hod">+ Hodiny práce</button><button class="btn" id="d-nar">+ Desky z nářezu</button></div>
+      </div>
+      <div class="tot" id="d-tot"></div>
+    </div>
+    <p class="note">Materiál zadávejte za nákupní cenu. Přirážku ${nf.format(n(S.nastaveni.prirazka))} % připočte aplikace sama a zákazník ji v nabídce neuvidí. Změníte ji v Ceníku.</p></section>
+    <div class="btns"><button class="btn pri" id="d-copy">Zkopírovat nabídku</button>${FRAMED ? '' : '<button class="btn" id="d-print">Vytisknout / PDF</button>'}</div>
+    <button class="btn link del" id="d-del" style="justify-self:start">Smazat zakázku</button>`;
+
+  $$('#d-stav button', m).forEach(b => b.onclick = () => {
+    z.stav = b.dataset.k; save();
+    $$('#d-stav button', m).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  });
+  ['nazev', 'klient', 'tel', 'adresa', 'termin', 'pozn'].forEach(k => $('#d-' + k, m).oninput = e => {
+    z[k] = e.target.value; save(); if (k === 'nazev') $('#title').textContent = z.nazev || 'Nová zakázka';
+  });
+  const rowsEl = $('#d-rows', m);
+  const cfgPol = {
+    title: p => p.popis || 'Nová položka',
+    sub: p => `${nf.format(n(p.mn))} ${p.j} × ${kc(p.cena)}${p.druh === 'p' ? ' · práce' : ''}`,
+    end: p => kc(n(p.mn) * n(p.cena)),
+    fields: [{k: 'popis', label: 'Položka', cls: 'full'}, {k: 'mn', label: 'Množství', type: 'num'}, {k: 'j', label: 'Jednotka'},
+      {k: 'cena', label: 'Cena za jednotku (Kč)', type: 'num'}, {k: 'druh', label: 'Druh', type: 'select', opts: DRUH}],
+    empty: 'Rozpočet je prázdný. Přidejte materiál z ceníku a hodiny práce.', rm: 'Odebrat položku', change: () => tot()
   };
-  $('#n-marze', m).oninput = e => { nb.marze = n(e.target.value); save(); sum(); };
-  $('#n-sleva', m).oninput = e => { nb.sleva = n(e.target.value); save(); sum(); };
-  $('#n-dph', m).onchange = e => { S.nastaveni.dph = e.target.checked; save(); sum(); };
-  $('#n-copy', m).onclick = () => copy(textNabidky(z, nb));
-  const pr = $('#n-print', m); if (pr) pr.onclick = () => { $('#print-area').innerHTML = tiskNabidky(z, nb); window.print(); };
+  function rows(openId, focusK) { seznam(rowsEl, z.polozky, cfgPol, openId, focusK); tot(); }
+  function tot() {
+    const r = spocti(z);
+    $('#d-tot', m).innerHTML = `
+      <span>Materiál (nákup)</span><span>${kc(r.mat)}</span>
+      <span>Přirážka na materiál ${nf.format(n(S.nastaveni.prirazka))} %</span><span>${kc(r.prir)}</span>
+      <span>Práce a doprava</span><span>${kc(r.prace)}</span>
+      ${S.nastaveni.dph ? `<span>Bez DPH</span><span>${kc(r.zaklad)}</span><span>DPH 21 %</span><span>${kc(r.dph)}</span>` : ''}
+      <span class="big">Cena pro zákazníka</span><span class="big">${kc(r.celkem)}</span>`;
+  }
+  const add = (p, focusK) => { const it = {id: uid(), popis: '', mn: 1, j: 'ks', cena: 0, druh: 'm', ...p}; z.polozky.push(it); save(); rows(it.id, focusK); };
+  $('#d-cen', m).onchange = e => { const c = S.cenik.find(x => x.id === e.target.value); if (c) add({popis: c.nazev, j: c.j, cena: c.cena, druh: c.druh}, 'mn'); e.target.value = ''; };
+  $('#d-add', m).onclick = () => add({}, 'popis');
+  $('#d-hod', m).onclick = () => add({popis: 'Práce v dílně', mn: 8, j: 'hod', cena: n(S.nastaveni.sazba), druh: 'p'}, 'mn');
+  $('#d-nar', m).onclick = () => {
+    const r = narezVysledek(); if (!r.sheets.length) { toast('Nářezový plán je prázdný'); return; }
+    pridejNarez(z, r); rows(); toast(`Přidáno: ${r.sheets.length} ${desky(r.sheets.length)}, ${Math.ceil(r.hrany)} m hran`);
+  };
+  $('#d-copy', m).onclick = () => copy(textNabidky(z), 'Nabídka zkopírovaná – vložte ji do e-mailu nebo SMS');
+  const pr = $('#d-print', m); if (pr) pr.onclick = () => { $('#print-area').innerHTML = tiskNabidky(z); window.print(); };
+  $('#d-del', m).onclick = e => armed(e.target, () => { S.zakazky = S.zakazky.filter(x => x !== z); save(); location.hash = 'zakazky'; toast('Zakázka smazána'); }, 'Klepněte znovu pro smazání');
   rows();
 }
-function hlavicka() { const f = S.nastaveni; return [f.firma, f.ico && 'IČO ' + f.ico, f.tel, f.email].filter(Boolean); }
-function textNabidky(z, nb) {
-  const r = spocti(z.id); const L = [];
-  L.push(...hlavicka(), '', `CENOVÁ NABÍDKA – ${z.nazev}`, `Zákazník: ${z.klient}${z.adresa ? ', ' + z.adresa : ''}`, `Datum: ${new Date().toLocaleDateString('cs-CZ')}`, '');
-  nb.polozky.forEach(p => { const c = prodejniCena(p, nb); L.push(`• ${p.popis} – ${nf.format(n(p.mn))} ${p.j} × ${kc(c)} = ${kc(c * n(p.mn))}`); });
-  L.push('', `Mezisoučet: ${kc(r.mezi)}`);
-  if (r.sleva) L.push(`Sleva ${nf.format(n(nb.sleva))} %: −${kc(r.sleva)}`);
-  L.push(`Cena bez DPH: ${kc(r.zaklad)}`);
-  if (S.nastaveni.dph) L.push(`DPH 21 %: ${kc(r.dph)}`);
-  L.push(`CELKEM: ${kc(r.celkem)}`, '', 'Platnost nabídky 30 dní. Termín dodání dle dohody.');
+function pridejNarez(z, r) {
+  const d = S.narez.deska;
+  z.polozky.push({id: uid(), popis: `${d.nazev} (${d.w}×${d.h})`, mn: r.sheets.length, j: 'deska', cena: n(d.cena), druh: 'm'});
+  if (r.hrany > 0) z.polozky.push({id: uid(), popis: 'ABS hrana', mn: Math.ceil(r.hrany), j: 'm', cena: n(d.cenaHrany), druh: 'm'});
+  save();
+}
+function hlavicka() { const f = S.nastaveni; return [f.firma, f.ico && 'IČO ' + f.ico, f.tel && 'tel. ' + f.tel, f.email].filter(Boolean); }
+function textNabidky(z) {
+  const r = spocti(z), L = [];
+  L.push(`Cenová nabídka: ${z.nazev}`);
+  if (z.klient) L.push(`Pro: ${z.klient}${z.adresa ? ', ' + z.adresa : ''}`);
+  L.push(`Datum: ${new Date().toLocaleDateString('cs-CZ')}`, '');
+  z.polozky.forEach(p => { const c = prodej(p); L.push(`${p.popis}: ${nf.format(n(p.mn))} ${p.j} × ${kc(c)} = ${kc(c * n(p.mn))}`); });
+  L.push('');
+  if (S.nastaveni.dph) L.push(`Cena bez DPH: ${kc(r.zaklad)}`, `DPH 21 %: ${kc(r.dph)}`);
+  L.push(`Celkem: ${kc(r.celkem)}${S.nastaveni.dph ? ' vč. DPH' : ''}`, '', 'Nabídka platí 30 dní.');
+  const h = hlavicka(); if (h.length) L.push('', ...h);
   return L.join('\n');
 }
-function tiskNabidky(z, nb) {
-  const r = spocti(z.id);
-  return `<p>${hlavicka().map(esc).join('<br>')}</p><h1 style="margin:18px 0 4px">Cenová nabídka</h1>
-    <p><b>${esc(z.nazev)}</b><br>Zákazník: ${esc(z.klient)}${z.adresa ? ', ' + esc(z.adresa) : ''}<br>Datum: ${new Date().toLocaleDateString('cs-CZ')}</p>
+function tiskNabidky(z) {
+  const r = spocti(z);
+  return `<p>${hlavicka().map(esc).join('<br>')}</p><h1 style="font-size:20pt;margin:18px 0 6px">Cenová nabídka</h1>
+    <p><b>${esc(z.nazev)}</b><br>${z.klient ? 'Pro: ' + esc(z.klient) + (z.adresa ? ', ' + esc(z.adresa) : '') + '<br>' : ''}Datum: ${new Date().toLocaleDateString('cs-CZ')}</p>
     <table><thead><tr><th>Položka</th><th class="r">Množství</th><th class="r">Cena/j.</th><th class="r">Celkem</th></tr></thead><tbody>
-    ${nb.polozky.map(p => { const c = prodejniCena(p, nb); return `<tr><td>${esc(p.popis)}</td><td class="r">${nf.format(n(p.mn))} ${esc(p.j)}</td><td class="r">${kc(c)}</td><td class="r">${kc(c * n(p.mn))}</td></tr>`; }).join('')}
+    ${z.polozky.map(p => { const c = prodej(p); return `<tr><td>${esc(p.popis)}</td><td class="r">${nf.format(n(p.mn))} ${esc(p.j)}</td><td class="r">${kc(c)}</td><td class="r">${kc(c * n(p.mn))}</td></tr>`; }).join('')}
     </tbody></table>
-    <table style="width:auto;margin:14px 0 0 auto"><tbody>
-    <tr><td>Mezisoučet</td><td class="r">${kc(r.mezi)}</td></tr>
-    ${r.sleva ? `<tr><td>Sleva ${nf.format(n(nb.sleva))} %</td><td class="r">−${kc(r.sleva)}</td></tr>` : ''}
-    <tr><td>Cena bez DPH</td><td class="r">${kc(r.zaklad)}</td></tr>
-    ${S.nastaveni.dph ? `<tr><td>DPH 21 %</td><td class="r">${kc(r.dph)}</td></tr>` : ''}
-    <tr><td><b>Celkem k úhradě</b></td><td class="r"><b>${kc(r.celkem)}</b></td></tr></tbody></table>
-    <p style="margin-top:24px">Platnost nabídky 30 dní. Termín dodání dle dohody.</p>`;
+    <table style="width:auto;margin-left:auto"><tbody>
+    ${S.nastaveni.dph ? `<tr><td>Cena bez DPH</td><td class="r">${kc(r.zaklad)}</td></tr><tr><td>DPH 21 %</td><td class="r">${kc(r.dph)}</td></tr>` : ''}
+    <tr><td><b>Celkem</b></td><td class="r"><b>${kc(r.celkem)}</b></td></tr></tbody></table>
+    <p style="margin-top:24px">Nabídka platí 30 dní.</p>`;
 }
 
-/* ---------- nářezový plán ---------- */
+/* ---------- nářezový plán (gilotinové řezy jako na formátovací pile) ---------- */
 function packGuillotine(dily, d) {
   const k = n(d.kerf), tr = n(d.trim);
   const W = n(d.w) - 2 * tr + k, H = n(d.h) - 2 * tr + k;
@@ -522,7 +445,7 @@ function packGuillotine(dily, d) {
     const L = n(it.l), Sw = n(it.s);
     if (!(L > 0 && Sw > 0)) continue;
     const opts = [{w: L + k, h: Sw + k, rot: false}];
-    if (!it.dekor && L !== Sw) opts.push({w: Sw + k, h: L + k, rot: true});
+    if (it.otacet && L !== Sw) opts.push({w: Sw + k, h: L + k, rot: true});
     let best = null;
     for (const sh of sheets) sh.free.forEach((f, fi) => {
       for (const o of opts) if (o.w <= f.w && o.h <= f.h) {
@@ -545,243 +468,164 @@ function packGuillotine(dily, d) {
   return {sheets, bad};
 }
 function narezVysledek() {
-  const d = S.narez.deska; const r = packGuillotine(S.narez.dily, d);
-  const plochaDilu = r.sheets.reduce((a, sh) => a + sh.parts.reduce((b, p) => b + p.w * p.h, 0), 0);
-  r.vyuziti = r.sheets.length ? plochaDilu / (r.sheets.length * n(d.w) * n(d.h)) : 0;
-  r.plocha = plochaDilu / 1e6;
-  r.hrany = S.narez.dily.reduce((a, p) => a + n(p.ks) * (n(p.hl) * (n(p.l) + 30) + n(p.hs) * (n(p.s) + 30)), 0) / 1000;
+  const d = S.narez.deska, r = packGuillotine(S.narez.dily, d);
+  const plocha = r.sheets.reduce((a, sh) => a + sh.parts.reduce((b, p) => b + p.w * p.h, 0), 0);
+  r.vyuziti = r.sheets.length ? plocha / (r.sheets.length * n(d.w) * n(d.h)) : 0;
+  r.hrany = S.narez.dily.reduce((a, p) => { const h = HRANY[p.hrany] || HRANY[0]; return a + n(p.ks) * (h.hl * (n(p.l) + 30) + h.hs * (n(p.s) + 30)); }, 0) / 1000;
   r.kusu = r.sheets.reduce((a, sh) => a + sh.parts.length, 0);
   return r;
 }
 function svgDeska(sh, d, i) {
-  const W = n(d.w), H = n(d.h), tr = n(d.trim);
+  const W = n(d.w), H = n(d.h);
   const used = sh.parts.reduce((a, p) => a + p.w * p.h, 0) / (W * H);
   const parts = sh.parts.map(p => {
-    const fs = Math.max(22, Math.min(64, Math.min(p.w, p.h) / 4.2));
-    const fits = p.w > fs * 4 && p.h > fs * 1.6;
-    const big = fits && p.h > fs * 3;
+    const fs = Math.max(26, Math.min(70, Math.min(p.w, p.h) / 4));
+    const fits = p.w > fs * 4.2 && p.h > fs * 1.5, two = fits && p.h > fs * 3.2;
+    const mx = p.x + p.w / 2, my = p.y + p.h / 2;
     return `<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="var(--wood)" stroke="var(--wood-line)" stroke-width="3"></rect>
-      ${p.rot ? '' : `<line x1="${p.x + 8}" y1="${p.y + p.h - 10}" x2="${p.x + Math.min(p.w * .35, 220)}" y2="${p.y + p.h - 10}" stroke="var(--wood-line)" stroke-width="2" opacity=".5"></line>`}
-      ${fits ? `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + (big ? -fs * .2 : fs * .35)}" font-size="${fs}" text-anchor="middle">${p.l}×${p.s}</text>` : ''}
-      ${big ? `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + fs}" font-size="${fs * .75}" text-anchor="middle" opacity=".75">${esc(p.nazev).slice(0, Math.floor(p.w / (fs * .5)))}</text>` : ''}
-      <title>${esc(p.nazev)} ${p.l}×${p.s}${p.rot ? ' (otočeno)' : ''}</title></g>`;
+      ${fits ? `<text x="${mx}" y="${two ? my - fs * .15 : my + fs * .35}" font-size="${fs}" font-weight="600" text-anchor="middle">${p.l} × ${p.s}</text>` : ''}
+      ${two ? `<text x="${mx}" y="${my + fs * .95}" font-size="${fs * .72}" text-anchor="middle" opacity=".7">${esc(String(p.nazev).slice(0, Math.max(3, Math.floor(p.w / (fs * .42)))))}</text>` : ''}
+      <title>${esc(p.nazev)} ${p.l} × ${p.s} mm${p.rot ? ' (otočeno)' : ''}</title></g>`;
   }).join('');
-  return `<div class="sheet"><div class="row" style="justify-content:space-between"><h3>Deska ${i + 1}</h3><span class="note num">${sh.parts.length} dílů · využití ${nf.format(Math.round(used * 100))} %</span></div>
-    <svg viewBox="-4 -4 ${W + 8} ${H + 8}" role="img" aria-label="Nářezový plán desky ${i + 1}">
-      <rect x="0" y="0" width="${W}" height="${H}" fill="var(--waste)" stroke="var(--muted)" stroke-width="4"></rect>
-      ${tr ? `<rect x="${tr}" y="${tr}" width="${W - 2 * tr}" height="${H - 2 * tr}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="12 10"></rect>` : ''}
-      ${parts}</svg></div>`;
+  return `<div class="sheet"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Deska ${i + 1}</b><span class="muted num">${sh.parts.length} dílů · využito ${Math.round(used * 100)} %</span></div>
+    <svg viewBox="-4 -4 ${W + 8} ${H + 8}" role="img" aria-label="Rozvržení desky ${i + 1}">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="var(--waste)" stroke="var(--muted)" stroke-width="4"></rect>${parts}</svg></div>`;
 }
 function vNarez(m) {
   const N = S.narez, d = N.deska;
+  const otevrene = S.zakazky.filter(z => z.stav !== 'hotovo');
   m.innerHTML = `
-    <div class="head"><h1>Nářezový plán</h1><span class="note">Gilotinové řezy jako na formátovací pile · rozměry v mm</span></div>
-    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
-      <section class="panel"><h2>Deska</h2>
-        <div class="fields">
-          <label class="f wide">Materiál<input id="d-nazev" value="${esc(d.nazev)}"></label>
-          <label class="f">Délka desky<input type="number" id="d-w" value="${d.w}" min="1"></label>
-          <label class="f">Šířka desky<input type="number" id="d-h" value="${d.h}" min="1"></label>
-          <label class="f">Prořez (pila)<input type="number" id="d-kerf" value="${d.kerf}" min="0" step="0.5"></label>
-          <label class="f">Zarovnání okraje<input type="number" id="d-trim" value="${d.trim}" min="0"></label>
-          <label class="f">Cena desky Kč<input type="number" id="d-cena" value="${d.cena}" min="0"></label>
-          <label class="f">Hrana Kč/m<input type="number" id="d-cenaHrany" value="${d.cenaHrany}" min="0" step="0.5"></label>
-        </div>
-      </section>
-      <section class="panel"><h2>Výsledek</h2><div class="tiles" id="r-tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))"></div>
-        <div id="r-bad"></div>
-        <div class="row"><select id="r-zak" style="flex:1 1 200px;min-width:0" aria-label="Zakázka">${S.zakazky.map(z => `<option value="${z.id}" ${z.id === S.aktivni ? 'selected' : ''}>${esc(z.nazev)}</option>`).join('')}</select>
-          <button class="btn primary" id="r-send" ${S.zakazky.length ? '' : 'disabled'}>Přenést do nabídky</button></div>
-      </section>
-    </div>
-    <section class="panel">
-      <div class="row" style="justify-content:space-between"><h2>Díly</h2><div class="row"><button class="btn sm" id="p-add">+ Díl</button><button class="btn sm ghost" id="p-clear">Vymazat díly</button></div></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Název</th><th class="r">Délka</th><th class="r">Šířka</th><th class="r">Ks</th><th title="Zachovat směr dekoru / let – díl se neotáčí">Dekor ↔</th><th title="Počet olepených delších hran">Hrana D</th><th title="Počet olepených kratších hran">Hrana Š</th><th></th></tr></thead>
-      <tbody id="p-rows"></tbody></table></div>
-      <p class="note">Dekor ↔ = díl se neotáčí, délka jde po směru délky desky (léta, dekor). Hrany se počítají s přesahem 3 cm na kus.</p>
-    </section>
-    <div class="sheets" id="r-sheets"></div>`;
-  ['nazev', 'w', 'h', 'kerf', 'trim', 'cena', 'cenaHrany'].forEach(k => $('#d-' + k, m).oninput = e => { d[k] = k === 'nazev' ? e.target.value : n(e.target.value); save(); later(); });
-  const rowsEl = $('#p-rows', m);
-  function rows() {
-    if (!N.dily.length) { rowsEl.innerHTML = `<tr><td colspan="8"><div class="empty">Zatím žádné díly. Přidejte díl ručně, nebo si nechte rozepsat skříňku v Kalkulačkách.<a class="btn" href="#kalkulacky">Rozpis korpusu</a></div></td></tr>`; return; }
-    rowsEl.innerHTML = N.dily.map(p => `<tr data-id="${p.id}">
-      <td style="min-width:160px"><input data-k="nazev" value="${esc(p.nazev)}" aria-label="Název dílu"></td>
-      <td class="r"><input data-k="l" type="number" min="0" class="w-num" value="${p.l}" aria-label="Délka"></td>
-      <td class="r"><input data-k="s" type="number" min="0" class="w-num" value="${p.s}" aria-label="Šířka"></td>
-      <td class="r"><input data-k="ks" type="number" min="0" class="w-sm" value="${p.ks}" aria-label="Kusů"></td>
-      <td style="text-align:center"><input data-k="dekor" type="checkbox" ${p.dekor ? 'checked' : ''} aria-label="Zachovat směr dekoru"></td>
-      <td><select data-k="hl" class="w-sm" aria-label="Hrany na délce">${[0, 1, 2].map(v => `<option ${v == p.hl ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td><select data-k="hs" class="w-sm" aria-label="Hrany na šířce">${[0, 1, 2].map(v => `<option ${v == p.hs ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td><button class="btn ghost sm p-x" aria-label="Odebrat díl">✕</button></td></tr>`).join('');
-    $$('tr[data-id]', rowsEl).forEach(tr => {
-      const p = N.dily.find(x => x.id === tr.dataset.id);
-      $$('[data-k]', tr).forEach(i => i.oninput = i.onchange = () => {
-        const k = i.dataset.k; p[k] = k === 'nazev' ? i.value : k === 'dekor' ? i.checked : n(i.value); save(); later();
-      });
-      $('.p-x', tr).onclick = () => { N.dily = N.dily.filter(x => x !== p); save(); rows(); calc(); };
-    });
-  }
+    <section class="sec"><h2>Deska</h2><div class="box"><details>
+      <summary class="row"><span class="main"><b id="n-dnazev"></b><span class="sub" id="n-dsub"></span></span><span class="btn link">Upravit</span></summary>
+      <div class="form">
+        <label class="f full">Materiál<input id="n-nazev" value="${esc(d.nazev)}"></label>
+        <label class="f">Délka desky (mm)<input type="number" inputmode="numeric" id="n-w" value="${d.w}"></label>
+        <label class="f">Šířka desky (mm)<input type="number" inputmode="numeric" id="n-h" value="${d.h}"></label>
+        <label class="f">Prořez pily (mm)<input type="number" inputmode="decimal" step="0.5" id="n-kerf" value="${d.kerf}"></label>
+        <label class="f">Zarovnání okraje (mm)<input type="number" inputmode="numeric" id="n-trim" value="${d.trim}"></label>
+        <label class="f">Cena desky (Kč)<input type="number" inputmode="decimal" id="n-cena" value="${d.cena}"></label>
+        <label class="f">Hrana (Kč/m)<input type="number" inputmode="decimal" step="0.5" id="n-cenaHrany" value="${d.cenaHrany}"></label>
+      </div></details></div></section>
+    <section class="sec"><h2>Díly (rozměry v mm)</h2><div class="box">
+      <div id="n-rows"></div>
+      <div class="pad btns"><button class="btn" id="n-add">+ Díl</button><button class="btn" id="n-skrin">+ Skříňka</button></div>
+      <form class="form" id="n-sk" hidden>
+        <p class="full muted" style="font-size:.9rem">Rozepíše korpus na díly: bočnice přes celou výšku, dno a strop mezi bočnice. Záda z HDF se počítají zvlášť.</p>
+        <label class="f">Šířka (mm)<input type="number" inputmode="numeric" id="sk-s" value="600"></label>
+        <label class="f">Výška (mm)<input type="number" inputmode="numeric" id="sk-v" value="720"></label>
+        <label class="f">Hloubka (mm)<input type="number" inputmode="numeric" id="sk-h" value="560"></label>
+        <label class="f">Tloušťka desky (mm)<input type="number" inputmode="numeric" id="sk-t" value="18"></label>
+        <label class="f">Polic<input type="number" inputmode="numeric" id="sk-p" value="1" min="0"></label>
+        <label class="f">Dvířka<select id="sk-d"><option value="0">žádná</option><option value="1" selected>1 křídlo</option><option value="2">2 křídla</option></select></label>
+        <label class="f">Kolik skříněk<input type="number" inputmode="numeric" id="sk-n" value="1" min="1"></label>
+        <div class="full btns"><button class="btn pri" type="submit">Přidat díly skříňky</button><button class="btn" type="button" id="sk-x">Zavřít</button></div>
+      </form>
+    </div><p class="note">Díly se standardně neotáčí, aby dekor a léta šly po délce desky. U surové desky jim zapněte „Lze otočit“ a ušetříte materiál.</p></section>
+    <section class="sec"><h2>Výsledek</h2><div class="box">
+      <div class="result" id="n-res"></div>
+      ${otevrene.length ? `<div class="pad" style="display:grid;gap:8px">
+        <select id="n-zak" aria-label="Zakázka">${otevrene.map(z => `<option value="${z.id}">${esc(z.nazev) || 'Bez názvu'}${z.klient ? ' – ' + esc(z.klient) : ''}</option>`).join('')}</select>
+        <button class="btn pri" id="n-send">Přidat desky a hrany do zakázky</button></div>` : ''}
+      <div id="n-sheets"></div>
+    </div></section>
+    ${N.dily.length ? '<button class="btn link del" id="n-clear" style="justify-self:start">Smazat všechny díly</button>' : ''}`;
+
+  const sub = () => { $('#n-dnazev', m).textContent = d.nazev || 'Deska'; $('#n-dsub', m).textContent = `${d.w} × ${d.h} mm · prořez ${nf.format(n(d.kerf))} mm · ${kc(d.cena)} za desku`; };
+  ['nazev', 'w', 'h', 'kerf', 'trim', 'cena', 'cenaHrany'].forEach(k => $('#n-' + k, m).oninput = e => { d[k] = k === 'nazev' ? e.target.value : n(e.target.value); save(); sub(); later(); });
+  sub();
+
+  const rowsEl = $('#n-rows', m);
+  const cfgDil = {
+    title: p => p.nazev || 'Díl',
+    sub: p => `${nf.format(n(p.l))} × ${nf.format(n(p.s))} mm · hrany: ${(HRANY[p.hrany] || HRANY[0]).t}${p.otacet ? ' · lze otočit' : ''}`,
+    end: p => `${nf.format(n(p.ks))} ks`,
+    fields: [{k: 'nazev', label: 'Název dílu', cls: 'full'}, {k: 'l', label: 'Délka (mm)', type: 'num'}, {k: 's', label: 'Šířka (mm)', type: 'num'},
+      {k: 'ks', label: 'Kusů', type: 'num'}, {k: 'hrany', label: 'Olepit hrany', type: 'select', numVal: true, opts: HRANY.map((h, i) => ({v: i, t: h.t}))},
+      {k: 'otacet', label: 'Lze otočit (bez dekoru a let)', type: 'check', cls: 'full'}],
+    empty: 'Zadejte díly ručně, nebo si nechte rozepsat skříňku.', rm: 'Odebrat díl', change: () => later()
+  };
+  function rows(openId, focusK) { seznam(rowsEl, N.dily, cfgDil, openId, focusK); }
   let t; const later = () => { clearTimeout(t); t = setTimeout(calc, 250); };
   function calc() {
     const r = narezVysledek();
-    $('#r-tiles', m).innerHTML = `
-      <div class="tile"><span class="k">Desek</span><span class="v">${r.sheets.length}</span></div>
-      <div class="tile"><span class="k">Využití</span><span class="v">${nf.format(Math.round(r.vyuziti * 100))} %</span></div>
-      <div class="tile"><span class="k">Hrany</span><span class="v">${nf.format(Math.ceil(r.hrany))} m</span></div>
-      <div class="tile"><span class="k">Materiál</span><span class="v">${kc(r.sheets.length * n(d.cena) + Math.ceil(r.hrany) * n(d.cenaHrany))}</span></div>`;
-    $('#r-bad', m).innerHTML = r.bad.length ? `<p class="late" style="margin:0">${r.bad.length} díl(ů) se na desku nevejde: ${[...new Set(r.bad.map(b => esc(b.nazev)))].join(', ')}</p>` : `<p class="note" style="margin:0">${r.kusu} dílů, ${nf.format(r.plocha)} m² plochy.</p>`;
-    $('#r-sheets', m).innerHTML = r.sheets.map((sh, i) => svgDeska(sh, d, i)).join('');
+    $('#n-res', m).innerHTML = r.sheets.length
+      ? `<span class="big num">${r.sheets.length} ${desky(r.sheets.length)} · ${nf.format(Math.ceil(r.hrany))} m hran</span>
+         <span class="muted">${r.kusu} dílů, využito ${Math.round(r.vyuziti * 100)} % plochy · materiál ${kc(r.sheets.length * n(d.cena) + Math.ceil(r.hrany) * n(d.cenaHrany))} (nákup)</span>
+         ${r.bad.length ? `<span class="late">Na desku se nevejde: ${[...new Set(r.bad.map(b => esc(b.nazev)))].join(', ')}</span>` : ''}`
+      : (r.bad.length ? '<span class="late">Díly jsou větší než deska.</span>' : '<span class="muted">Až zadáte díly, ukáže se tu počet desek a rozvržení.</span>');
+    $('#n-sheets', m).innerHTML = r.sheets.map((sh, i) => svgDeska(sh, d, i)).join('');
+    const s = $('#n-send', m); if (s) s.disabled = !r.sheets.length;
   }
-  $('#p-add', m).onclick = () => { N.dily.push({id: uid(), nazev: 'Díl', l: 600, s: 400, ks: 1, dekor: true, hl: 1, hs: 0}); save(); rows(); calc(); const a = $$('input[data-k=nazev]', rowsEl); a[a.length - 1].select(); };
-  $('#p-clear', m).onclick = e => armed(e.target, () => { N.dily = []; save(); rows(); calc(); }, 'Opravdu vymazat?');
-  $('#r-send', m).onclick = () => {
-    const zid = $('#r-zak', m).value; const r = narezVysledek(); if (!r.sheets.length) { toast('Nejsou žádné díly'); return; }
-    const nb = nabidka(zid);
-    nb.polozky.push({id: uid(), popis: `${d.nazev} ${d.w}×${d.h}`, typ: 'Materiál', mn: r.sheets.length, j: 'deska', cena: n(d.cena)});
-    if (r.hrany > 0) nb.polozky.push({id: uid(), popis: 'ABS hrana (olepení)', typ: 'Materiál', mn: Math.ceil(r.hrany), j: 'm', cena: n(d.cenaHrany)});
-    S.aktivni = zid; save(); toast('Přeneseno do nabídky');
+  $('#n-add', m).onclick = () => { const p = {id: uid(), nazev: '', l: 600, s: 400, ks: 1, hrany: 1, otacet: false}; N.dily.push(p); save(); rows(p.id); calc(); };
+  const sk = $('#n-sk', m);
+  $('#n-skrin', m).onclick = () => { sk.hidden = !sk.hidden; if (!sk.hidden) $('#sk-s', m).focus(); };
+  $('#sk-x', m).onclick = () => { sk.hidden = true; };
+  sk.onsubmit = e => {
+    e.preventDefault();
+    const v = id => n($('#' + id, m).value);
+    const Sw = v('sk-s'), V = v('sk-v'), H = v('sk-h'), T = v('sk-t'), P = Math.floor(v('sk-p')), D = +$('#sk-d', m).value, K = Math.max(1, Math.floor(v('sk-n')));
+    const vn = Sw - 2 * T, lbl = ` ${Sw}×${V}`;
+    const add = (nazev, l, s, ks, hrany) => N.dily.push({id: uid(), nazev: nazev + lbl, l, s, ks: ks * K, hrany, otacet: false});
+    add('Bočnice', V, H, 2, 1); add('Dno a strop', vn, H, 2, 1);
+    if (P > 0) add('Police', vn - 2, H - 20, P, 1);
+    if (D === 1) add('Dvířka', V - 4, Sw - 4, 1, 4);
+    if (D === 2) add('Dvířka', V - 4, Math.floor((Sw - 7) / 2), 2, 4);
+    save(); sk.hidden = true; rows(); calc();
+    toast(`Díly přidány. Záda HDF: ${V - 4} × ${Sw - 4} mm, ${K} ks`);
   };
+  const s = $('#n-send', m);
+  if (s) s.onclick = () => {
+    const z = S.zakazky.find(x => x.id === $('#n-zak', m).value), r = narezVysledek();
+    if (!z || !r.sheets.length) return;
+    pridejNarez(z, r); toast(`Přidáno do zakázky ${z.nazev || ''}`);
+  };
+  const cl = $('#n-clear', m);
+  if (cl) cl.onclick = () => armed(cl, () => { N.dily = []; save(); route(); }, 'Klepněte znovu pro smazání');
   rows(); calc();
 }
 
-/* ---------- kalkulačky ---------- */
-function vKalk(m) {
-  m.innerHTML = `
-    <div class="head"><h1>Kalkulačky</h1></div>
-    <div class="grid3">
-      <section class="panel" id="k-korpus"><h2>Rozpis korpusu</h2>
-        <p class="note" style="margin:0">Skříňka na kolíky / konfirmáty: bočnice přes celou výšku, dno a strop mezi bočnice, záda HDF do drážky nebo na sponky.</p>
-        <div class="fields">
-          <label class="f">Šířka<input type="number" id="kk-s" value="600" min="1"></label>
-          <label class="f">Výška<input type="number" id="kk-v" value="720" min="1"></label>
-          <label class="f">Hloubka<input type="number" id="kk-h" value="560" min="1"></label>
-          <label class="f">Tloušťka desky<input type="number" id="kk-t" value="18" min="1"></label>
-          <label class="f">Počet polic<input type="number" id="kk-p" value="1" min="0"></label>
-          <label class="f">Dvířka<select id="kk-d"><option value="0">žádná</option><option value="1" selected>1 křídlo</option><option value="2">2 křídla</option></select></label>
-          <label class="f">Počet kusů skříněk<input type="number" id="kk-n" value="1" min="1"></label>
-        </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Díl</th><th class="r">Rozměr</th><th class="r">Ks</th></tr></thead><tbody id="kk-out"></tbody></table></div>
-        <p class="note" id="kk-hdf" style="margin:0"></p>
-        <button class="btn primary" id="kk-send">Přidat do nářezového plánu</button>
-      </section>
-      <section class="panel"><h2>Objem a cena řeziva</h2>
-        <div class="fields">
-          <label class="f">Délka m<input type="number" id="kr-l" value="3" step="0.1" min="0"></label>
-          <label class="f">Šířka mm<input type="number" id="kr-s" value="200" min="0"></label>
-          <label class="f">Tloušťka mm<input type="number" id="kr-t" value="40" min="0"></label>
-          <label class="f">Kusů<input type="number" id="kr-n" value="6" min="0"></label>
-          <label class="f">Cena Kč/m³<input type="number" id="kr-c" value="32000" min="0"></label>
-          <label class="f">Prořez a odpad %<input type="number" id="kr-o" value="25" min="0"></label>
-        </div>
-        <div class="list" id="kr-out"></div>
-      </section>
-      <section class="panel"><h2>Povrchová úprava</h2>
-        <div class="fields">
-          <label class="f">Plocha m²<input type="number" id="ko-p" value="4.5" step="0.1" min="0"></label>
-          <label class="f">Počet vrstev<input type="number" id="ko-v" value="2" min="1"></label>
-          <label class="f">Vydatnost m²/l<input type="number" id="ko-y" value="20" step="0.5" min="0.1"></label>
-          <label class="f">Cena Kč/l<input type="number" id="ko-c" value="890" min="0"></label>
-          <label class="f">Balení l<input type="number" id="ko-b" value="0.75" step="0.05" min="0.05"></label>
-        </div>
-        <div class="list" id="ko-out"></div>
-        <p class="note" style="margin:0">Vydatnost na jednu vrstvu najdete na plechovce. Masiv první vrstvu nasaje víc – počítejte rezervu.</p>
-      </section>
-    </div>`;
-  const v = id => n($('#' + id, m).value);
-  function korpus() {
-    const S_ = v('kk-s'), V = v('kk-v'), H = v('kk-h'), t = v('kk-t'), P = Math.floor(v('kk-p')), D = +$('#kk-d', m).value, K = Math.max(1, Math.floor(v('kk-n')));
-    const vn = S_ - 2 * t;
-    const d = [
-      {nazev: 'Bočnice', l: V, s: H, ks: 2, hl: 1, hs: 0},
-      {nazev: 'Dno a strop', l: vn, s: H, ks: 2, hl: 1, hs: 0}
-    ];
-    if (P > 0) d.push({nazev: 'Police', l: vn - 2, s: H - 20, ks: P, hl: 1, hs: 0});
-    if (D === 1) d.push({nazev: 'Dvířka', l: V - 4, s: S_ - 4, ks: 1, hl: 2, hs: 2});
-    if (D === 2) d.push({nazev: 'Dvířka', l: V - 4, s: Math.floor((S_ - 7) / 2), ks: 2, hl: 2, hs: 2});
-    d.forEach(x => x.ks *= K);
-    return {d, hdf: [V - 4, S_ - 4], K};
-  }
-  function kk() {
-    const {d, hdf, K} = korpus();
-    $('#kk-out', m).innerHTML = d.map(x => `<tr><td>${x.nazev}</td><td class="r num">${x.l}×${x.s}</td><td class="r num">${x.ks}</td></tr>`).join('');
-    $('#kk-hdf', m).textContent = `Záda HDF 3 mm: ${hdf[0]}×${hdf[1]} mm, ${K} ks (jiný materiál, do plánu se nepřidávají).`;
-  }
-  function kr() {
-    const obj = v('kr-l') * v('kr-s') / 1000 * v('kr-t') / 1000 * v('kr-n');
-    const nak = obj * (1 + v('kr-o') / 100);
-    $('#kr-out', m).innerHTML = `<div><span>Čistý objem</span><span class="num">${nf.format(Math.round(obj * 1000) / 1000)} m³</span></div>
-      <div><span>Nakoupit včetně odpadu</span><span class="num">${nf.format(Math.round(nak * 1000) / 1000)} m³</span></div>
-      <div><span>Cena</span><span class="out">${kc(nak * v('kr-c'))}</span></div>`;
-  }
-  function ko() {
-    const l = v('ko-p') * v('ko-v') / Math.max(0.1, v('ko-y')); const bal = Math.ceil(l / Math.max(0.05, v('ko-b')));
-    $('#ko-out', m).innerHTML = `<div><span>Spotřeba</span><span class="num">${nf.format(Math.round(l * 100) / 100)} l</span></div>
-      <div><span>Balení po ${nf.format(v('ko-b'))} l</span><span class="num">${bal} ks</span></div>
-      <div><span>Cena za spotřebu</span><span class="out">${kc(l * v('ko-c'))}</span></div>`;
-  }
-  $$('#k-korpus input, #k-korpus select', m).forEach(i => i.oninput = kk);
-  $$('[id^=kr-]', m).forEach(i => i.oninput = kr);
-  $$('[id^=ko-]', m).forEach(i => i.oninput = ko);
-  $('#kk-send', m).onclick = () => {
-    const {d} = korpus(); const lbl = `${v('kk-s')}×${v('kk-v')}`;
-    d.forEach(x => S.narez.dily.push({id: uid(), dekor: true, ...x, nazev: `${x.nazev} (korpus ${lbl})`}));
-    save(); toast(`Přidáno ${d.length} typů dílů do nářezového plánu`);
-  };
-  kk(); kr(); ko();
-}
-
-/* ---------- ceník a data ---------- */
+/* ---------- ceník a nastavení ---------- */
 function vCenik(m) {
   const f = S.nastaveni;
   m.innerHTML = `
-    <div class="head"><h1>Ceník a data</h1></div>
-    <section class="panel">
-      <div class="row" style="justify-content:space-between"><h2>Ceník materiálu a práce</h2><button class="btn sm" id="c-add">+ Položka</button></div>
-      <p class="note" style="margin:0">Ukázkové ceny jsou orientační – přepište je podle svého dodavatele. Do nabídky se vkládají přes „Z ceníku…“.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Název</th><th>Typ</th><th>Jedn.</th><th class="r">Cena Kč</th><th></th></tr></thead><tbody id="c-rows"></tbody></table></div>
-    </section>
-    <div class="grid2">
-      <section class="panel"><h2>Firma</h2>
-        <div class="fields">
-          <label class="f wide">Název / jméno<input id="s-firma" value="${esc(f.firma)}"></label>
-          <label class="f">IČO<input id="s-ico" value="${esc(f.ico)}"></label>
-          <label class="f">Telefon<input id="s-tel" value="${esc(f.tel)}"></label>
-          <label class="f">E-mail<input id="s-email" value="${esc(f.email)}"></label>
-          <label class="f">Hodinová sazba Kč<input type="number" id="s-sazba" value="${f.sazba}" min="0"></label>
-        </div>
-        <p class="note" style="margin:0">Tyto údaje se objeví v hlavičce nabídky.</p>
-      </section>
-      <section class="panel"><h2>Záloha dat</h2>
-        <p class="note" style="margin:0">Data se ukládají jen v tomto prohlížeči. Zálohu zkopírujte a uložte si ji třeba do e-mailu; na jiném zařízení ji vložte a načtěte.</p>
-        <textarea id="b-txt" placeholder="Sem vložte zálohu (JSON)…" style="font-family:var(--f-mono);font-size:.8rem"></textarea>
-        <div class="row"><button class="btn" id="b-copy">Kopírovat zálohu</button><button class="btn" id="b-load">Načíst ze zálohy</button>${FRAMED ? '' : '<button class="btn" id="b-dl">Stáhnout soubor</button>'}<button class="btn ghost" id="b-reset">Obnovit ukázková data</button></div>
-      </section>
-    </div>`;
+    <section class="sec"><h2>Ceník</h2><div class="box">
+      <div id="c-rows"></div>
+      <div class="pad"><button class="btn" id="c-add">+ Položka ceníku</button></div>
+    </div><p class="note">Materiál zadávejte za nákupní cenu. Ukázkové ceny jsou orientační, přepište je podle svého dodavatele.</p></section>
+    <section class="sec"><h2>Výpočet ceny</h2><div class="box"><div class="form">
+      <label class="f">Hodinová sazba (Kč)<input type="number" inputmode="decimal" id="s-sazba" value="${f.sazba}"></label>
+      <label class="f">Přirážka na materiál (%)<input type="number" inputmode="decimal" id="s-prirazka" value="${f.prirazka}"></label>
+      <label class="check full"><input type="checkbox" id="s-dph" ${f.dph ? 'checked' : ''}>Jsem plátce DPH (připočítat 21 %)</label>
+    </div></div></section>
+    <section class="sec"><h2>Moje firma (do nabídky)</h2><div class="box"><div class="form">
+      <label class="f full">Jméno nebo firma<input id="s-firma" value="${esc(f.firma)}"></label>
+      <label class="f">IČO<input id="s-ico" inputmode="numeric" value="${esc(f.ico)}"></label>
+      <label class="f">Telefon<input id="s-tel" type="tel" value="${esc(f.tel)}"></label>
+      <label class="f full">E-mail<input id="s-email" type="email" value="${esc(f.email)}"></label>
+    </div></div></section>
+    <section class="sec"><h2>Záloha</h2><div class="box"><div class="pad" style="display:grid;gap:10px">
+      <p class="muted" style="font-size:.9rem">Data jsou uložená jen v tomto prohlížeči. Do jiného zařízení je přenesete tak, že zálohu zkopírujete, pošlete si ji e-mailem a tam ji vložíte.</p>
+      <textarea id="b-txt" placeholder="Sem vložte zálohu…" style="font-family:ui-monospace,Consolas,monospace;font-size:.8rem"></textarea>
+      <div class="btns"><button class="btn" id="b-copy">Zkopírovat zálohu</button><button class="btn" id="b-load">Načíst zálohu</button></div>
+    </div></div></section>`;
   const rowsEl = $('#c-rows', m);
-  function rows() {
-    rowsEl.innerHTML = S.cenik.map(c => `<tr data-id="${c.id}">
-      <td style="min-width:220px"><input data-k="nazev" value="${esc(c.nazev)}" aria-label="Název"></td>
-      <td><select data-k="typ" class="w-typ" aria-label="Typ">${TYPY.map(t => `<option ${t === c.typ ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-      <td><input data-k="j" class="w-j" value="${esc(c.j)}" aria-label="Jednotka"></td>
-      <td class="r"><input data-k="cena" type="number" min="0" step="any" class="w-num" value="${c.cena}" aria-label="Cena"></td>
-      <td><button class="btn ghost sm c-x" aria-label="Odebrat">✕</button></td></tr>`).join('');
-    $$('tr[data-id]', rowsEl).forEach(tr => {
-      const c = S.cenik.find(x => x.id === tr.dataset.id);
-      $$('[data-k]', tr).forEach(i => i.oninput = i.onchange = () => { c[i.dataset.k] = i.dataset.k === 'cena' ? n(i.value) : i.value; save(); });
-      $('.c-x', tr).onclick = () => { S.cenik = S.cenik.filter(x => x !== c); save(); rows(); };
-    });
-  }
-  $('#c-add', m).onclick = () => { S.cenik.push({id: uid(), nazev: '', typ: 'Materiál', j: 'ks', cena: 0}); save(); rows(); const a = $$('input[data-k=nazev]', rowsEl); a[a.length - 1].focus(); };
-  ['firma', 'ico', 'tel', 'email', 'sazba'].forEach(k => $('#s-' + k, m).oninput = e => { f[k] = k === 'sazba' ? n(e.target.value) : e.target.value; save(); });
-  $('#b-copy', m).onclick = () => { const j = JSON.stringify(S); $('#b-txt', m).value = j; copy(j); };
-  $('#b-load', m).onclick = () => {
-    try { const d = JSON.parse($('#b-txt', m).value); if (!d || !Array.isArray(d.zakazky) || !d.narez) throw 0; S = d; save(); toast('Záloha načtena'); route(); }
-    catch (e) { toast('Tohle není platná záloha Hobliny'); }
+  const cfgCen = {
+    title: c => c.nazev || 'Nová položka',
+    sub: c => c.druh === 'p' ? 'práce / doprava' : 'materiál',
+    end: c => `${kc(c.cena)} / ${c.j}`,
+    fields: [{k: 'nazev', label: 'Název', cls: 'full'}, {k: 'cena', label: 'Cena (Kč)', type: 'num'}, {k: 'j', label: 'Jednotka'},
+      {k: 'druh', label: 'Druh', type: 'select', opts: DRUH, cls: 'half'}],
+    empty: 'Ceník je prázdný.', rm: 'Odebrat z ceníku'
   };
-  const dl = $('#b-dl', m);
-  if (dl) dl.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'})); a.download = `hoblina-zaloha-${today()}.json`; a.click(); };
-  $('#b-reset', m).onclick = e => armed(e.target, () => { S = seed(); save(); route(); toast('Ukázková data obnovena'); }, 'Přepsat vše ukázkou?');
+  const rows = openId => seznam(rowsEl, S.cenik, cfgCen, openId);
+  $('#c-add', m).onclick = () => { const c = {id: uid(), nazev: '', j: 'ks', cena: 0, druh: 'm'}; S.cenik.push(c); save(); rows(c.id); };
+  ['sazba', 'prirazka', 'firma', 'ico', 'tel', 'email'].forEach(k => $('#s-' + k, m).oninput = e => { f[k] = (k === 'sazba' || k === 'prirazka') ? n(e.target.value) : e.target.value; save(); });
+  $('#s-dph', m).onchange = e => { f.dph = e.target.checked; save(); };
+  $('#b-copy', m).onclick = () => { const j = JSON.stringify(S); $('#b-txt', m).value = j; copy(j, 'Záloha zkopírovaná'); };
+  $('#b-load', m).onclick = () => {
+    try { let d = JSON.parse($('#b-txt', m).value); if (d && d.nabidky) d = migrate(d); if (!d || !Array.isArray(d.zakazky) || !d.narez) throw 0; S = d; save(); toast('Záloha načtena'); route(); }
+    catch (e) { toast('Tohle není platná záloha'); }
+  };
   rows();
 }
 
