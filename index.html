@@ -183,20 +183,22 @@ const VYCHOZI = {
   nastaveni: {firma: '', ico: '', tel: '', email: '', sazba: 650, prirazka: 15, dph: true},
   ceny: {pant: 95, vysuv: 420, uchytka: 80, hdf: 420},
   normy: {korpus: 3, dvirka: 0.5, suplik: 1.5, police: 0.25},
-  deska: {nazev: 'DTD laminovaná 18 mm', w: 2800, h: 2070, t: 18, kerf: 4, trim: 10, cena: 1650, cenaHrany: 18}
+  deska: {nazev: 'DTD laminovaná 18 mm', w: 2800, h: 2070, t: 18, kerf: 4, trim: 10, cena: 1650, cenaHrany: 18, tlHrany: 2},
+  deskaCela: {nazev: 'MDF 18 mm na lakování', w: 2800, h: 2070, cena: 1450, cenaHrany: 0, tlHrany: 0, lak: 1200}
 };
+const material = mk => mk === 'c' ? S.deskaCela : S.deska;
 function seed() {
   const it = (popis, mn, j, cena, druh = 'm') => ({id: uid(), popis, mn, j, cena, druh});
   const kus = (p, nazev, ks, zm = {}) => ({id: uid(), ...PRESETY[p], nazev, ks, ...zm});
-  const z = (o) => ({id: uid(), tel: '', adresa: '', pozn: '', nabytek: [], dily: [], polozky: [], skutHod: 0, ...o});
+  const z = (o) => ({id: uid(), tel: '', adresa: '', pozn: '', nabytek: [], dily: [], polozky: [], skutHod: 0, celaZvlast: false, ...o});
   const kuchyn = z({nazev: 'Kuchyňská linka 3,2 m', klient: 'Dvořákovi', tel: '777 123 456', adresa: 'Tábor, Husova 12', termin: addDays(9), stav: 'vyroba',
-    pozn: 'Dekor dub Halifax, černé úchytky. Pracovní desku dodá zákazník.',
+    pozn: 'Korpusy dub Halifax, dvířka bílá matná lakovaná, černé úchytky. Pracovní desku dodá zákazník.', celaZvlast: true,
     nabytek: [kus(0, 'Spodní 60', 2), kus(2, 'Šuplíky 60', 1), kus(0, 'Dřez 80', 1, {s: 800, police: 0, dvirka: 2}), kus(1, 'Horní 60', 3), kus(1, 'Horní 80', 1, {s: 800, dvirka: 2})],
     polozky: [it('Doprava', 60, 'km', 16, 'p')]});
   return {
     demo: true, narezZak: kuchyn.id,
     nastaveni: {...VYCHOZI.nastaveni}, ceny: {...VYCHOZI.ceny}, normy: {...VYCHOZI.normy},
-    deska: {...VYCHOZI.deska, nazev: 'DTD 18 mm dub Halifax', cena: 1890},
+    deska: {...VYCHOZI.deska, nazev: 'DTD 18 mm dub Halifax', cena: 1890}, deskaCela: {...VYCHOZI.deskaCela},
     cenik: [
       {id: uid(), nazev: 'MDF 18 mm (2800×2070)', j: 'deska', cena: 1450, druh: 'm'},
       {id: uid(), nazev: 'Dubová spárovka 40 mm', j: 'm²', cena: 3200, druh: 'm'},
@@ -245,6 +247,9 @@ function nacist(d) {
   if (d && d.nabidky) d = migrateV1(d);
   if (d && d.narez) d = migrateV2(d);
   if (!d || !Array.isArray(d.zakazky) || !d.deska) throw new Error('neplatná data');
+  d.deska = {...VYCHOZI.deska, ...d.deska};
+  d.deskaCela = {...VYCHOZI.deskaCela, ...(d.deskaCela || {})};
+  d.zakazky.forEach(z => { z.celaZvlast = !!z.celaZvlast; (z.dily || []).forEach(p => { p.mat = p.mat || 'k'; }); });
   return d;
 }
 function load() {
@@ -281,21 +286,22 @@ function termin(z) {
 }
 
 /* ---------- výpočet: z rozměrů nábytku díly, kování a hodiny ---------- */
-function rozepis(k) {
+/* díly v hotových rozměrech (včetně hrany); cz = dvířka a čela z druhého materiálu */
+function rozepis(k, cz) {
   const T = n(S.deska.t), Sw = n(k.s), V = n(k.v), H = n(k.h), P = Math.max(0, Math.floor(n(k.police))), D = Math.floor(n(k.dvirka)), Su = Math.max(0, Math.floor(n(k.supliky)));
-  const K = Math.max(0, Math.floor(n(k.ks))), vn = Sw - 2 * T, dily = [];
-  const dil = (nazev, l, s, ks, hrany) => { if (l > 0 && s > 0 && ks > 0) dily.push({id: k.id + nazev, nazev: `${k.nazev}: ${nazev}`, l: Math.round(l), s: Math.round(s), ks: ks * K, hrany, otacet: false}); };
+  const K = Math.max(0, Math.floor(n(k.ks))), vn = Sw - 2 * T, dily = [], mc = cz ? 'c' : 'k';
+  const dil = (nazev, l, s, ks, hrany, mat = 'k') => { if (l > 0 && s > 0 && ks > 0) dily.push({id: k.id + nazev, nazev: `${k.nazev}: ${nazev}`, l: Math.round(l), s: Math.round(s), ks: ks * K, hrany, otacet: false, mat}); };
   dil('bočnice', V, H, 2, 1);
   dil('dno a strop', vn, H, 2, 1);
   dil('police', vn - 2, H - 20, P, 1);
   let cela = 0, vyskaDveri = 0;
   if (Su > 0) {
     const fh = D > 0 ? 180 : Math.floor((V - 4 - (Su - 1) * 3) / Su);
-    dil('čelo šuplíku', Sw - 4, fh, Su, 4); cela = Su * (fh + 3);
+    dil('čelo šuplíku', Sw - 4, fh, Su, 4, mc); cela = Su * (fh + 3);
   }
   if (D > 0) {
     vyskaDveri = V - 4 - cela;
-    dil('dvířka', vyskaDveri, D === 1 ? Sw - 4 : Math.floor((Sw - 7) / 2), D, 4);
+    dil('dvířka', vyskaDveri, D === 1 ? Sw - 4 : Math.floor((Sw - 7) / 2), D, 4, mc);
   }
   const pantu = D > 0 ? D * (vyskaDveri <= 900 ? 2 : vyskaDveri <= 1600 ? 3 : 4) : 0;
   const N = S.normy;
@@ -358,19 +364,35 @@ function packGuillotine(dily, d) {
 }
 /* vše o zakázce: díly, nářez, automatické položky rozpočtu a ceny */
 function zakazkaVypocet(z) {
-  const d = S.deska, c = S.ceny, kal = kalibrace();
+  const c = S.ceny, kal = kalibrace();
   const r = {dily: [], panty: 0, vysuvy: 0, uchytky: 0, hdf: 0, hodNorma: 0};
-  for (const k of z.nabytek) { const x = rozepis(k); r.dily.push(...x.dily); r.panty += x.panty; r.vysuvy += x.vysuvy; r.uchytky += x.uchytky; r.hdf += x.hdf; r.hodNorma += x.hod; }
-  r.dily.push(...z.dily);
-  r.pack = packGuillotine(r.dily, d);
-  r.desek = r.pack.sheets.length;
-  r.hrany = r.dily.reduce((a, p) => { const h = HRANY[p.hrany] || HRANY[0]; return a + n(p.ks) * (h.hl * (n(p.l) + 30) + h.hs * (n(p.s) + 30)); }, 0) / 1000;
+  for (const k of z.nabytek) { const x = rozepis(k, z.celaZvlast); r.dily.push(...x.dily); r.panty += x.panty; r.vysuvy += x.vysuvy; r.uchytky += x.uchytky; r.hdf += x.hdf; r.hodNorma += x.hod; }
+  r.dily.push(...z.dily.map(p => ({...p, mat: p.mat || 'k'})));
+  /* každý materiál zvlášť: řezný rozměr = hotový rozměr − tloušťka hran, které na danou stranu přijdou */
+  const pila = {kerf: S.deska.kerf, trim: S.deska.trim};
+  r.mats = ['k', 'c'].map(mk => {
+    const M = material(mk), t = n(M.tlHrany);
+    const dily = r.dily.filter(p => p.mat === mk).map(p => {
+      const h = HRANY[p.hrany] || HRANY[0];
+      return {...p, hl: h.hl, hs: h.hs, hotL: n(p.l), hotS: n(p.s), l: Math.round((n(p.l) - h.hs * t) * 10) / 10, s: Math.round((n(p.s) - h.hl * t) * 10) / 10};
+    });
+    if (!dily.length) return null;
+    const pack = packGuillotine(dily, {...M, ...pila});
+    return {mk, M, dily, pack, desek: pack.sheets.length,
+      hrany: dily.reduce((a, p) => a + n(p.ks) * (p.hl * (p.hotL + 30) + p.hs * (p.hotS + 30)), 0) / 1000,
+      plocha: dily.reduce((a, p) => a + n(p.ks) * p.hotL * p.hotS, 0) / 1e6};
+  }).filter(Boolean);
+  r.desek = r.mats.reduce((a, x) => a + x.desek, 0);
+  r.hrany = r.mats.reduce((a, x) => a + (n(x.M.cenaHrany) > 0 || n(x.M.tlHrany) > 0 ? x.hrany : 0), 0);
   r.hod = Math.round(r.hodNorma * kal.k * 2) / 2;
   r.kal = kal;
-  const plochaHdf = n(d.w) * n(d.h) / 1e6;
+  const plochaHdf = n(S.deska.w) * n(S.deska.h) / 1e6;
   const A = [], add = (popis, mn, j, cena, druh) => { if (mn > 0) A.push({id: 'auto' + A.length, popis, mn, j, cena, druh, auto: true}); };
-  add(d.nazev, r.desek, 'deska', n(d.cena), 'm');
-  add('ABS hrana', Math.ceil(r.hrany), 'm', n(d.cenaHrany), 'm');
+  for (const x of r.mats) {
+    add(x.M.nazev, x.desek, 'deska', n(x.M.cena), 'm');
+    if (n(x.M.cenaHrany) > 0) add(x.mk === 'c' ? 'Hrana na dvířka a čela' : 'ABS hrana', Math.ceil(x.hrany), 'm', n(x.M.cenaHrany), 'm');
+    if (n(x.M.lak) > 0) add('Lakování dvířek a čel', Math.round(x.plocha * 10) / 10, 'm²', n(x.M.lak), 'm');
+  }
   add('HDF záda', r.hdf ? Math.ceil(r.hdf * 1.1 / plochaHdf) : 0, 'deska', n(c.hdf), 'm');
   add('Panty s tlumením', r.panty, 'ks', n(c.pant), 'm');
   add('Výsuvy s dotahem', r.vysuvy, 'pár', n(c.vysuv), 'm');
@@ -437,7 +459,8 @@ const CFG_DIL = {
   end: p => `${nf.format(n(p.ks))} ks`,
   fields: [{k: 'nazev', label: 'Název dílu', cls: 'full'}, {k: 'l', label: 'Délka (mm)', type: 'num'}, {k: 's', label: 'Šířka (mm)', type: 'num'},
     {k: 'ks', label: 'Kusů', type: 'num'}, {k: 'hrany', label: 'Olepit hrany', type: 'select', numVal: true, opts: HRANY.map((h, i) => ({v: i, t: h.t}))},
-    {k: 'otacet', label: 'Lze otočit (bez dekoru a let)', type: 'check', cls: 'full'}],
+    {k: 'mat', label: 'Materiál', type: 'select', cls: 'half', opts: [{v: 'k', t: 'jako korpus'}, {v: 'c', t: 'jako dvířka a čela'}]},
+    {k: 'otacet', label: 'Lze otočit (bez dekoru a let)', type: 'check', cls: 'half'}],
   rm: 'Odebrat díl'
 };
 
@@ -506,6 +529,7 @@ function vDetail(m, z) {
     </div></div></section>
     <section class="sec"><h2>Nábytek – zadejte vnější rozměry</h2><div class="box">
       <div id="d-kusy"></div>
+      <label class="check pad" style="padding-block:6px"><input type="checkbox" id="d-cela" ${z.celaZvlast ? 'checked' : ''}><span>Dvířka a čela z jiného materiálu<br><span class="muted" style="font-size:.85rem" id="d-cela-m"></span></span></label>
       <div class="pad"><div class="presets">${PRESETY.map((p, i) => `<button class="btn" data-p="${i}">+ ${p.nazev}<small>${p.s}×${p.v}×${p.h}</small></button>`).join('')}</div></div>
       <details id="d-dily-wrap"><summary class="row"><span class="main"><b>Další díly</b><span class="sub" id="d-dily-sub"></span></span>${TOG}</summary>
         <div id="d-dily"></div><div class="pad"><button class="btn block" id="d-dil-add">+ Díl</button></div></details>
@@ -538,7 +562,7 @@ function vDetail(m, z) {
   let t; const later = () => { clearTimeout(t); t = setTimeout(prepocet, 200); };
   const kusyEl = $('#d-kusy', m), dilyEl = $('#d-dily', m), rowsEl = $('#d-rows', m);
   const kusCfg = {...CFG_KUS, empty: 'Zatím žádný nábytek. Vyberte předvolbu níže a upravte rozměry.', change: later};
-  const dilCfg = {...CFG_DIL, empty: 'Sokly, krycí panely, desky navíc…', change: later};
+  const dilCfg = {...CFG_DIL, empty: 'Sokly, krycí panely, desky navíc… Rozměry zadávejte hotové, včetně hrany.', change: later};
   const polCfg = {
     title: p => p.popis || 'Nová položka',
     sub: p => `${nf.format(n(p.mn))} ${p.j} × ${kc(p.cena)}${p.druh === 'p' ? ' · práce' : ''}`,
@@ -584,12 +608,14 @@ function vDetail(m, z) {
     info.innerHTML = `Normy říkaly ${nf.format(odh)} h, skutečnost ${nf.format(n(z.skutHod))} h (<span class="${Math.abs(d) < 0.5 ? 'ok' : d > 0 ? 'late' : 'ok'}">${d > 0 ? '+' : ''}${nf.format(d)} h</span>).${z.stav === 'hotovo' ? ' Započítáno do odhadů.' : ' Započte se, až zakázku přepnete na Hotovo.'}`;
   }
   $('#d-skut', m).oninput = e => { z.skutHod = n(e.target.value); save(); po(); };
+  $('#d-cela-m', m).textContent = `${S.deskaCela.nazev} – změníte v Ceny a normy`;
+  $('#d-cela', m).onchange = e => { z.celaZvlast = e.target.checked; save(); prepocet(); };
 
   $$('[data-p]', m).forEach(b => b.onclick = () => {
     const p = PRESETY[+b.dataset.p], k = {id: uid(), nazev: p.nazev, s: p.s, v: p.v, h: p.h, police: p.police, dvirka: p.dvirka, supliky: p.supliky, ks: 1};
     z.nabytek.push(k); save(); kusy(k.id, 's'); prepocet();
   });
-  $('#d-dil-add', m).onclick = () => { const p = {id: uid(), nazev: '', l: 600, s: 100, ks: 1, hrany: 1, otacet: false}; z.dily.push(p); save(); dily(p.id); prepocet(); };
+  $('#d-dil-add', m).onclick = () => { const p = {id: uid(), nazev: '', l: 600, s: 100, ks: 1, hrany: 1, otacet: false, mat: 'k'}; z.dily.push(p); save(); dily(p.id); prepocet(); };
   const add = (p, f) => { const it = {id: uid(), popis: '', mn: 1, j: 'ks', cena: 0, druh: 'm', ...p}; z.polozky.push(it); save(); rows(it.id, f); prepocet(); };
   $('#d-cen', m).onchange = e => { const c = S.cenik.find(x => x.id === e.target.value); if (c) add({popis: c.nazev, j: c.j, cena: c.cena, druh: c.druh}, 'mn'); e.target.value = ''; };
   $('#d-add', m).onclick = () => add({}, 'popis');
@@ -652,39 +678,34 @@ function vNarez(m) {
   let z = sDily.find(x => x.id === S.narezZak) || sDily.find(x => x.stav !== 'hotovo') || sDily[0];
   m.innerHTML = `
     ${sDily.length ? `<label class="f">Zakázka<select id="n-zak">${sDily.map(x => `<option value="${x.id}" ${z && x.id === z.id ? 'selected' : ''}>${esc(x.nazev) || 'Bez názvu'}${x.klient ? ' – ' + esc(x.klient) : ''}</option>`).join('')}</select></label>` : ''}
-    <section class="sec"><h2>Deska</h2><div class="box"><details>
-      <summary class="row"><span class="main"><b>${esc(d.nazev)}</b><span class="sub" id="n-dsub"></span></span><span class="btn link">Upravit</span></summary>
-      <div class="form">
-        <label class="f">Délka desky (mm)<input type="number" inputmode="numeric" id="n-w" value="${d.w}"></label>
-        <label class="f">Šířka desky (mm)<input type="number" inputmode="numeric" id="n-h" value="${d.h}"></label>
-        <label class="f">Tloušťka (mm)<input type="number" inputmode="numeric" id="n-t" value="${d.t}"></label>
-        <label class="f">Prořez pily (mm)<input type="number" inputmode="decimal" step="0.5" id="n-kerf" value="${d.kerf}"></label>
-        <label class="f">Zarovnání okraje (mm)<input type="number" inputmode="numeric" id="n-trim" value="${d.trim}"></label>
-        <p class="full muted" style="font-size:.9rem">Materiál a cenu desky změníte v záložce Ceny a normy.</p>
-      </div></details></div></section>
-    <section class="sec"><h2>Výsledek</h2><div class="box"><div class="result" id="n-res"></div><div id="n-sheets"></div></div></section>
-    <section class="sec" id="n-list-sec"><h2>Seznam dílů pro pilu</h2><div class="box" style="overflow-x:auto"><table class="tbl" id="n-list"></table></div>
-      <p class="note">Díly se upravují v zakázce. Dekor a léta drží směr po délce desky.</p></section>`;
-  const sub = () => { $('#n-dsub', m).textContent = `${d.w} × ${d.h} × ${d.t} mm · prořez ${nf.format(n(d.kerf))} mm`; };
-  ['w', 'h', 't', 'kerf', 'trim'].forEach(k => $('#n-' + k, m).oninput = e => { d[k] = n(e.target.value); save(); sub(); later(); });
-  sub();
+    <div id="n-out"></div>
+    <section class="sec"><h2>Pila</h2><div class="box"><div class="form">
+      <label class="f">Prořez pily (mm)<input type="number" inputmode="decimal" step="0.5" id="n-kerf" value="${d.kerf}"></label>
+      <label class="f">Zarovnání okraje desky (mm)<input type="number" inputmode="numeric" id="n-trim" value="${d.trim}"></label>
+      <p class="full muted" style="font-size:.9rem">Rozměry desek, tloušťku hran a ceny materiálů změníte v záložce Ceny a normy.</p>
+    </div></div></section>`;
+  ['kerf', 'trim'].forEach(k => $('#n-' + k, m).oninput = e => { d[k] = n(e.target.value); save(); later(); });
   let t; const later = () => { clearTimeout(t); t = setTimeout(calc, 250); };
   const sel = $('#n-zak', m);
   if (sel) sel.onchange = e => { S.narezZak = e.target.value; z = S.zakazky.find(x => x.id === e.target.value); save(); calc(); };
   function calc() {
-    if (!z) {
-      $('#n-res', m).innerHTML = `<span class="muted">Zatím žádná zakázka s nábytkem. Otevřete zakázku, přidejte skříňky a plán se tu ukáže.</span>`;
-      $('#n-list-sec', m).hidden = true; $('#n-sheets', m).innerHTML = ''; return;
-    }
+    const out = $('#n-out', m);
+    if (!z) { out.innerHTML = `<div class="box"><p class="empty">Zatím žádná zakázka s nábytkem. Otevřete zakázku, přidejte skříňky a plán se tu ukáže.</p></div>`; return; }
     const r = zakazkaVypocet(z);
-    $('#n-res', m).innerHTML = r.desek
-      ? `<span class="big num">${r.desek} ${desky(r.desek)} · ${nf.format(Math.ceil(r.hrany))} m hran</span>
-         <span class="muted">${r.pack.sheets.reduce((a, s) => a + s.parts.length, 0)} dílů, využito ${Math.round(r.pack.sheets.reduce((a, s) => a + s.parts.reduce((b, p) => b + p.w * p.h, 0), 0) / (r.desek * n(d.w) * n(d.h)) * 100)} % plochy</span>
-         ${r.pack.bad.length ? `<span class="late">Na desku se nevejde: ${[...new Set(r.pack.bad.map(b => esc(b.nazev)))].join(', ')}</span>` : ''}`
-      : (r.pack.bad.length ? '<span class="late">Díly jsou větší než deska.</span>' : '<span class="muted">Zakázka nemá žádné díly.</span>');
-    $('#n-sheets', m).innerHTML = r.pack.sheets.map((sh, i) => svgDeska(sh, d, i)).join('');
-    $('#n-list-sec', m).hidden = !r.dily.length;
-    $('#n-list', m).innerHTML = r.dily.map(p => `<tr><td>${esc(p.nazev)}</td><td class="r num">${p.l} × ${p.s}</td><td class="r num">${p.ks} ks</td><td class="r muted">${(HRANY[p.hrany] || HRANY[0]).t}</td></tr>`).join('');
+    out.innerHTML = r.mats.map(x => {
+      const plocha = x.pack.sheets.reduce((a, s) => a + s.parts.reduce((b, p) => b + p.w * p.h, 0), 0);
+      const vyuz = x.desek ? Math.round(plocha / (x.desek * n(x.M.w) * n(x.M.h)) * 100) : 0;
+      const tl = n(x.M.tlHrany);
+      return `<section class="sec"><h2>${esc(x.M.nazev)}</h2><div class="box">
+        <div class="result"><span class="big num">${x.desek} ${desky(x.desek)}${x.hrany && tl ? ` · ${nf.format(Math.ceil(x.hrany))} m hran ${nf.format(tl)} mm` : ''}</span>
+          <span class="muted">${x.dily.reduce((a, p) => a + n(p.ks), 0)} dílů, využito ${vyuz} % plochy</span>
+          ${x.pack.bad.length ? `<span class="late">Na desku se nevejde: ${[...new Set(x.pack.bad.map(b => esc(b.nazev)))].join(', ')}</span>` : ''}</div>
+        ${x.pack.sheets.map((sh, i) => svgDeska(sh, x.M, i)).join('')}
+        <div style="overflow-x:auto"><table class="tbl"><thead><tr><td><b>Díl</b></td><td class="r"><b>Hotový</b></td><td class="r"><b>Řezat</b></td><td class="r"><b>Ks</b></td><td class="r"><b>Hrany</b></td></tr></thead><tbody>
+          ${x.dily.map(p => `<tr><td>${esc(p.nazev)}</td><td class="r num muted">${nf.format(p.hotL)} × ${nf.format(p.hotS)}</td><td class="r num"><b>${nf.format(p.l)} × ${nf.format(p.s)}</b></td><td class="r num">${p.ks}</td><td class="r muted">${(HRANY[p.hrany] || HRANY[0]).t}</td></tr>`).join('')}
+        </tbody></table></div></div>
+        ${tl ? `<p class="note">„Řezat“ = hotový rozměr bez ${nf.format(tl)} mm hrany na každé olepené straně. Nákres desek je v řezných rozměrech.</p>` : ''}</section>`;
+    }).join('') || `<div class="box"><p class="empty">Zakázka nemá žádné díly.</p></div>`;
   }
   calc();
 }
@@ -694,10 +715,26 @@ function vCenik(m) {
   const f = S.nastaveni, c = S.ceny, N = S.normy, d = S.deska;
   const kal = kalibrace();
   m.innerHTML = `
-    <section class="sec"><h2>Materiál a kování (nákupní ceny)</h2><div class="box"><div class="form">
-      <label class="f full">Deska na korpusy<input id="x-dnazev" value="${esc(d.nazev)}"></label>
-      <label class="f">Cena desky (Kč)<input type="number" inputmode="decimal" id="x-dcena" value="${d.cena}"></label>
-      <label class="f">ABS hrana (Kč/m)<input type="number" inputmode="decimal" step="0.5" id="x-dhrana" value="${d.cenaHrany}"></label>
+    <section class="sec"><h2>Deska na korpusy (nákupní ceny)</h2><div class="box"><div class="form">
+      <label class="f full">Název<input id="x-nazev" value="${esc(d.nazev)}"></label>
+      <label class="f">Cena desky (Kč)<input type="number" inputmode="decimal" id="x-cena" value="${d.cena}"></label>
+      <label class="f">Tloušťka desky (mm)<input type="number" inputmode="numeric" id="x-t" value="${d.t}"></label>
+      <label class="f">Délka desky (mm)<input type="number" inputmode="numeric" id="x-w" value="${d.w}"></label>
+      <label class="f">Šířka desky (mm)<input type="number" inputmode="numeric" id="x-h" value="${d.h}"></label>
+      <label class="f">Hrana (Kč/m)<input type="number" inputmode="decimal" step="0.5" id="x-cenaHrany" value="${d.cenaHrany}"></label>
+      <label class="f">Tloušťka hrany (mm)<input type="number" inputmode="decimal" step="0.1" id="x-tlHrany" value="${d.tlHrany}"></label>
+    </div></div></section>
+    <section class="sec"><h2>Dvířka a čela z jiného materiálu</h2><div class="box"><div class="form">
+      <label class="f full">Název<input id="y-nazev" value="${esc(S.deskaCela.nazev)}"></label>
+      <label class="f">Cena desky (Kč)<input type="number" inputmode="decimal" id="y-cena" value="${S.deskaCela.cena}"></label>
+      <label class="f">Lakování (Kč/m², 0 = nelakuje se)<input type="number" inputmode="decimal" id="y-lak" value="${S.deskaCela.lak}"></label>
+      <label class="f">Délka desky (mm)<input type="number" inputmode="numeric" id="y-w" value="${S.deskaCela.w}"></label>
+      <label class="f">Šířka desky (mm)<input type="number" inputmode="numeric" id="y-h" value="${S.deskaCela.h}"></label>
+      <label class="f">Hrana (Kč/m, 0 = bez hran)<input type="number" inputmode="decimal" step="0.5" id="y-cenaHrany" value="${S.deskaCela.cenaHrany}"></label>
+      <label class="f">Tloušťka hrany (mm)<input type="number" inputmode="decimal" step="0.1" id="y-tlHrany" value="${S.deskaCela.tlHrany}"></label>
+      <p class="full muted" style="font-size:.9rem">Použije se u zakázek, kde zaškrtnete „Dvířka a čela z jiného materiálu“. Lakování se počítá z plochy hotových dílů.</p>
+    </div></div></section>
+    <section class="sec"><h2>Kování a záda (nákupní ceny)</h2><div class="box"><div class="form">
       <label class="f">HDF záda (Kč/deska)<input type="number" inputmode="decimal" id="c-hdf" value="${c.hdf}"></label>
       <label class="f">Pant (Kč/ks)<input type="number" inputmode="decimal" id="c-pant" value="${c.pant}"></label>
       <label class="f">Výsuv (Kč/pár)<input type="number" inputmode="decimal" id="c-vysuv" value="${c.vysuv}"></label>
@@ -729,7 +766,8 @@ function vCenik(m) {
       <div class="btns"><button class="btn" id="b-copy">Zkopírovat zálohu</button><button class="btn" id="b-load">Načíst zálohu</button></div>
     </div></div></section>`;
   const bind = (id, obj, k, num = true) => $('#' + id, m).oninput = e => { obj[k] = num ? n(e.target.value) : e.target.value; save(); };
-  bind('x-dnazev', d, 'nazev', false); bind('x-dcena', d, 'cena'); bind('x-dhrana', d, 'cenaHrany');
+  ['nazev', 'cena', 't', 'w', 'h', 'cenaHrany', 'tlHrany'].forEach(k => bind('x-' + k, d, k, k !== 'nazev'));
+  ['nazev', 'cena', 'lak', 'w', 'h', 'cenaHrany', 'tlHrany'].forEach(k => bind('y-' + k, S.deskaCela, k, k !== 'nazev'));
   ['hdf', 'pant', 'vysuv', 'uchytka'].forEach(k => bind('c-' + k, c, k));
   ['korpus', 'dvirka', 'suplik', 'police'].forEach(k => bind('o-' + k, N, k));
   ['sazba', 'prirazka'].forEach(k => bind('s-' + k, f, k));
